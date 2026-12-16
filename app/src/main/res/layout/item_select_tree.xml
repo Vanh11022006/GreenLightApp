@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <carbon.widget.LinearLayout
+        android:id="@+id/viewTree"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="48dp"
+        android:background="@color/white"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:carbon_cornerRadius="24dp"
+        app:carbon_elevation="5dp"
+        app:carbon_elevationShadowColor="@color/shadow"
+        app:carbon_stroke="@color/colorPrimary"
+        app:carbon_strokeWidth="1dp">
+
+        <carbon.widget.ImageView
+            android:id="@+id/imvTree"
+            android:layout_width="161dp"
+            android:layout_height="184dp"
+            android:layout_marginTop="60dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/image_tree_demo"
+            app:carbon_cornerRadius="12dp" />
+
+        <TextView
+            android:id="@+id/tvNameProject"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="@font/sf_pro_display_semibold"
+            android:text="Rừng cao phong"
+            android:textColor="@color/textBlack"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvAndress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="3000 cây đã được trồng"
+            android:textColor="@color/textHint"
+            android:textSize="12sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="37dp"
+            android:background="@color/backgroundBtnDisable" />
+
+        <TextView
+            android:id="@+id/tvDescription"
+            style="@style/TextGreyWhite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="24dp"
+            android:ellipsize="marquee"
+            android:maxLines="3"
+            android:text="Mega3P được nghiên cứu và lai giống khoa học, mang những đặc điểm gen quý báu."
+            android:textColor="@color/textGreyDark" />
+    </carbon.widget.LinearLayout>
+</LinearLayout>

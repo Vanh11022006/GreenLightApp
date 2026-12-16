@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    tools:context=".ui.tree.tree_details.NumberOfTreeActivity">
+
+    <include
+        android:id="@+id/include"
+        layout="@layout/view_top_bar" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="Hãy chọn số lượng và gói cây để\nhoàn thành gói tài trợ!"
+        android:textColor="@color/textGreyDark"
+        android:textSize="12sp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvListTreePack"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        tools:itemCount="3"
+        tools:listitem="@layout/item_select_tree_pack" />
+
+
+    <carbon.widget.LinearLayout
+        android:id="@+id/viewPayment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="vertical"
+        app:carbon_cornerRadiusTopEnd="20dp"
+        app:carbon_cornerRadiusTopStart="20dp"
+        app:carbon_elevation="5dp"
+        app:carbon_elevationShadowColor="@color/shadow">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:text="Tổng số tiền:"
+                android:textColor="@color/textGreyDark"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvTotalMoney"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:fontFamily="@font/sf_pro_display_bold"
+                android:text="0"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:text="VNĐ"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:text="Giảm giá:"
+                android:textColor="@color/textGreyDark"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvDiscount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:fontFamily="@font/sf_pro_display_bold"
+                android:text="0"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:text="VNĐ"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:text="Thanh toán:"
+                android:textColor="@color/textGreyDark"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvPayment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:fontFamily="@font/sf_pro_display_bold"
+                android:text="0"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:text="VNĐ"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+
+        <carbon.widget.TextView
+            android:id="@+id/btnNext"
+            style="@style/TextBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
+            android:background="@color/colorPrimary"
+            android:fontFamily="@font/sf_pro_display_medium"
+            android:text="@string/next"
+            app:layout_constraintBottom_toBottomOf="parent" />
+    </carbon.widget.LinearLayout>
+
+
+</LinearLayout>

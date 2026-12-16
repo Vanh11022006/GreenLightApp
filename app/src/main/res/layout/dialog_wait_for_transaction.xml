@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    app:carbon_cornerRadius="24dp">
+
+    <ImageView
+        android:id="@+id/btnClose"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:src="@drawable/ic_close"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="ContentDescription" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@+id/btnClose">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_wait_for_transaction" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:fontFamily="@font/sf_pro_display_bold"
+            android:text="Chờ giao dịch"
+            android:textColor="@color/textBlack"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="37dp"
+            android:layout_marginTop="13dp"
+            android:gravity="center"
+            android:text="Hệ thống đã ghi nhận việc rút tiền của bạn. Greenlight Việt Nam sẽ duyệt lệnh rút tiền trong 24h."
+            android:textColor="@color/textGreyDark"
+            android:textSize="14sp" />
+
+        <carbon.widget.TextView
+            android:id="@+id/btnHome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="41dp"
+            android:layout_marginBottom="16dp"
+            android:background="@color/colorPrimary"
+            android:fontFamily="@font/sf_pro_display_medium"
+            android:gravity="center"
+            android:paddingVertical="16dp"
+            android:text="@string/title_tab_home"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            app:carbon_cornerRadius="12dp" />
+
+
+    </LinearLayout>
+
+</carbon.widget.ConstraintLayout>

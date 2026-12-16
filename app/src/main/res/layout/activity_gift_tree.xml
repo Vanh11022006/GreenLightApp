@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.give_a_gift.GiftTreeActivity">
+
+    <include
+        android:id="@+id/include4"
+        layout="@layout/view_top_bar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/include4">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingBottom="@dimen/_100sdp"
+            android:layout_marginHorizontal="24dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/sf_pro_display_bold"
+                android:gravity="center"
+                android:text="Tại sao nên tặng cây"
+                android:textColor="@color/textBlack"
+                android:textSize="24sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Biểu tượng của sự sống và phục hồi"
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="185dp"
+                android:layout_marginTop="28dp"
+                android:src="@drawable/image_give_a_gift_tree" />
+
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Một món quà biểu tượng"
+                android:textColor="@color/textBlack"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Một biểu tượng của tình yêu và cuộc sống cây cối là món quà lý tưởng cho đám cưới, sinh nhật. Nó còn mang ý nghĩa sinh sôi, sống mãi với thời gian."
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Món quà của sự sống"
+                android:textColor="@color/textBlack"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Tặng hoa, Socola đã lồi thời. Bằng cách gắn một gói trồng cây cá nhân hóa thành một tấm thẻ NFT đẹp mắt chắc chắn bạn sẽ tạo ra sự khác biệt"
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="30dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Món quà thân thiện với môi trường"
+                android:textColor="@color/textBlack"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Cây của bạn tặng còn mang ý nghĩa chống biến đổi khí hậu. Nhờ việc lưu trữ một lượng lớn CO2 và thanh lọc không khí, ngoài ra còn bảo vệ hàng triệu động vật sống trong đó. Nó là điều tuyệt với phải không ! "
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Món quà tăng trưởng theo thời gian"
+                android:textColor="@color/textBlack"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Cây của bạn liên tục phát triển nhờ sự chăm sóc của Greenlight. Mang lợi ích đến thế hệ tương lai của bạn thông qua việc trồng rừng là một điều tuyệt vời. "
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <carbon.widget.TextView
+        android:id="@+id/btnDonate"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="16dp"
+        android:text="Tặng ngay"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

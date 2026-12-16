@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/paintView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <ImageView
+        android:id="@+id/imvSuccess"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_250sdp"
+        android:src="@drawable/image_give_a_gift"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/tvContentSuccess"
+        style="@style/TextBlack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="38dp"
+        android:fontFamily="@font/sf_pro_display_bold"
+        android:gravity="center"
+        android:text="Tặng quà thành công"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/tvWelcome"
+        style="@style/TextGreyWhite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="50dp"
+        android:layout_marginTop="38dp"
+        android:gravity="center"
+        android:text="Bạn đã tặng quà cho Nguyễn Mạnh Thuần. Hãy đón chờ những điều tốt đẹp mà bạn dành cho họ nhé!" />
+
+    <carbon.widget.TextView
+        android:id="@+id/btnVerify"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="129dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="@string/verify" />
+
+</LinearLayout>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#DBEDD7"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/seed_offer_icon_background"
+            android:importantForAccessibility="no"
+            android:padding="11dp"
+            android:src="@drawable/ic_gift" />
+
+        <TextView
+            android:id="@+id/tvGiftInboxStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:accessibilityLiveRegion="polite"
+            android:fontFamily="@font/sf_pro_display_semibold"
+            android:gravity="center"
+            android:textColor="@color/textBlueDarkV2"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRetryGiftInbox"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/gift_inbox_retry"
+            android:textAllCaps="false"
+            android:textColor="#286C1D"
+            android:visibility="gone"
+            app:cornerRadius="12dp"
+            app:strokeColor="#CFE8C9" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

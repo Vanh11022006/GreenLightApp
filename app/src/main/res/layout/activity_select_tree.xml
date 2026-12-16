@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    tools:context=".ui.tree.tree_details.SelectTreeActivity">
+
+    <include
+        android:id="@+id/include"
+        layout="@layout/view_top_bar" />
+
+    <TextView
+        android:id="@+id/tvDescription"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="Hãy chọn giống cây mà bạn muốn\ntrồng!"
+        android:textColor="@color/textGreyDark"
+        android:textSize="12sp" />
+
+    <com.youth.banner.Banner
+        android:id="@+id/adBanner"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/_50sdp"
+        android:layout_weight="1"
+        app:banner_auto_loop="false"
+        app:banner_indicator_normal_color="#E2E8F0"
+        app:banner_indicator_selected_color="@color/colorPrimary"
+        app:banner_radius="10dp" />
+
+    <carbon.widget.TextView
+        android:id="@+id/btnNext"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="56dp"
+        android:layout_marginBottom="16dp"
+        android:background="@color/colorPrimary"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="@string/next"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:layout_editor_absoluteX="24dp" />
+
+</LinearLayout>

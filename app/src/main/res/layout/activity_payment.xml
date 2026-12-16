@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.tree.tree_details.PaymentActivity">
+
+    <!--    <TextView-->
+    <!--        android:id="@+id/textView3"-->
+    <!--        android:layout_width="match_parent"-->
+    <!--        android:layout_height="wrap_content"-->
+    <!--        android:text="&#xA;" />-->
+
+    <include
+        android:id="@+id/include"
+        layout="@layout/view_top_bar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Thanh toán bằng số dư ví mô phỏng"
+                android:textColor="@color/textGreyDark"
+                android:textSize="12sp" />
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:gravity="center"
+                android:text="Green Light"
+                android:textColor="@color/textBlack"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/imageQrcode"
+                android:layout_width="227dp"
+                android:layout_height="227dp"
+                android:layout_gravity="center"
+                android:src="@drawable/image_qrcode_demo" />
+
+            <TextView
+                android:id="@+id/btnSaveQr"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:gravity="center"
+                android:paddingVertical="10dp"
+                android:text="Lưu mã QR"
+                android:textColor="@color/colorPrimary"
+                android:textSize="12sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="14dp"
+                android:background="@color/backgroundBtnDisable" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Ngân hàng:"
+                    android:textColor="@color/textHint"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvNameBank"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="MB Bank"
+                    android:textColor="@color/textBlack"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Số tài khoản:"
+                    android:textColor="@color/textHint"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvNameNumberBank"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableEnd="@drawable/ic_copy"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="0610108159009"
+                    android:textColor="@color/textBlack"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mã giao dịch:"
+                    android:textColor="@color/textHint"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvNoteBank"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:drawableEnd="@drawable/ic_copy"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:gravity="right"
+                    android:text="Chung tay đóng góp    "
+                    android:textColor="@color/textBlack"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tên tài khoản:"
+                    android:textColor="@color/textHint"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvNameAccBank"
+                    android:layout_width="match_parent"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="Nguyễn Văn A"
+                    android:textColor="@color/textBlack"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Số tiền:"
+                    android:textColor="@color/textHint"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvTotalMoney"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="0 VNĐ"
+                    android:textColor="@color/textBlack"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/sf_pro_display_bold"
+                android:gravity="center"
+                android:text="Số tiền sẽ được trừ vào ví khi xác nhận."
+                android:textColor="@color/red"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvContentVerify"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:text="Chứng chỉ mẫu sẽ hiển thị sau khi xác nhận."
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/viewTimeReport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="48dp"
+                android:gravity="center">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Sự cố giao dịch khiếu nại sau: "
+                    android:textColor="@color/textGreyDark"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvErrorPayment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="10:00s"
+                    android:textColor="@color/errorNotification"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+
+            <carbon.widget.TextView
+                android:id="@+id/btnVerify"
+                style="@style/TextBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:background="@color/colorPrimary"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:text="Xác nhận đã thanh toán"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:layout_editor_absoluteX="24dp" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnReport"
+                style="@style/TextBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:background="@color/backgroundBtnDisable"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:text="Khiếu nại"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:layout_editor_absoluteX="24dp" />
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>
