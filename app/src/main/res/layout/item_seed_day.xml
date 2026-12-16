@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/seedDayTile"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginHorizontal="2dp">
+
+        <TextView
+            android:id="@+id/tvSeedDayValue"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fontFamily="@font/sf_pro_display_bold"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:id="@+id/ivSeedDayGift"
+            android:layout_width="23dp"
+            android:layout_height="23dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_gift"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvSeedDayLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textColor="@color/textBlueDarkV2"
+        android:textSize="11sp" />
+</LinearLayout>

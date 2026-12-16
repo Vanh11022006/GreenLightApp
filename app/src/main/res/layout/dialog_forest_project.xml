@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:id="@+id/tvForestSheetProject"
+            style="@style/ProfitHeading"
+            android:accessibilityHeading="true"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/tvForestSheetTotal"
+            style="@style/ProfitAmount"
+            android:layout_marginTop="6dp" />
+
+        <TextView
+            android:id="@+id/tvForestSheetFunded"
+            style="@style/ProfitNote"
+            android:layout_marginTop="10dp" />
+
+        <TextView
+            android:id="@+id/tvForestSheetGifts"
+            style="@style/ProfitNote"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/tvForestSheetSeeds"
+            style="@style/ProfitNote"
+            android:layout_marginTop="4dp"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/ProfitHeading"
+            android:layout_marginTop="20dp"
+            android:accessibilityHeading="true"
+            android:text="@string/forest_project_orders" />
+
+        <LinearLayout
+            android:id="@+id/forestProjectOrders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <include
+        android:id="@+id/include"
+        layout="@layout/view_top_bar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/btnRegisterInfo"
+        app:layout_constraintTop_toBottomOf="@id/include">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                style="@style/ProfitHeading"
+                android:labelFor="@id/spTree"
+                android:text="@string/profit_select_tree" />
+
+            <Spinner
+                android:id="@+id/spTree"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:spinnerMode="dropdown" />
+
+            <TextView
+                android:id="@+id/tvUnitPrice"
+                style="@style/ProfitNote"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                style="@style/ProfitHeading"
+                android:layout_marginTop="20dp"
+                android:labelFor="@id/edtCount"
+                android:text="@string/profit_tree_count" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@color/backgroundEdt"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnMinus"
+                    style="@style/ProfitStep"
+                    android:contentDescription="@string/profit_minus_description"
+                    android:text="−" />
+
+                <EditText
+                    android:id="@+id/edtCount"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:gravity="center"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:minHeight="48dp"
+                    android:singleLine="true"
+                    android:textColor="@color/textBlack"
+                    android:textSize="18sp" />
+
+                <Button
+                    android:id="@+id/btnPlus"
+                    style="@style/ProfitStep"
+                    android:contentDescription="@string/profit_plus_description"
+                    android:text="+" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvCountHelp"
+                style="@style/ProfitNote"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/profitResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@color/backgroundEdt"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/ProfitNote"
+                    android:text="@string/profit_capital" />
+
+                <TextView
+                    android:id="@+id/tvTotalMoney"
+                    style="@style/ProfitAmount" />
+
+                <LinearLayout
+                    android:id="@+id/profitOutcome"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/ProfitNote"
+                        android:text="@string/profit_five_years" />
+
+                    <TextView
+                        android:id="@+id/tvProfitMoney"
+                        style="@style/ProfitAmount" />
+
+                    <TextView
+                        style="@style/ProfitNote"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/profit_assumption" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvEstimateStatus"
+                style="@style/ProfitNote"
+                android:layout_marginTop="10dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnRetryEstimate"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profit_retry"
+                android:textAllCaps="false"
+                android:textColor="@color/colorPrimary"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/profitBreakdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/ProfitHeading"
+                    android:text="@string/profit_cumulative"
+                    android:accessibilityHeading="true" />
+
+                <com.github.mikephil.charting.charts.BarChart
+                    android:id="@+id/chartProfit"
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="@string/profit_chart_description" />
+
+                <TextView
+                    style="@style/ProfitHeading"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/profit_cumulative"
+                    android:accessibilityHeading="true" />
+
+                <LinearLayout
+                    android:id="@+id/yearRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <carbon.widget.TextView
+        android:id="@+id/btnRegisterInfo"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:background="@color/colorPrimary"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="@string/profit_register"
+        app:layout_constraintBottom_toBottomOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

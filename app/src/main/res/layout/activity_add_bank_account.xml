@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.profile.bank.AddBankAccountActivity">
+
+    <include
+        android:id="@+id/include3"
+        layout="@layout/view_top_bar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@+id/include3">
+
+        <LinearLayout
+            android:id="@+id/linearLayout5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="300dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Thông tin tài khoản"
+                android:textColor="@color/textBlack"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Chọn ngân hàng"
+                android:textColor="@color/textBlack" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnChooseBankName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:background="@color/backgroundBtn"
+                android:drawableStart="@drawable/ic_bank"
+                android:drawableEnd="@drawable/ic_arrow_down"
+                android:drawablePadding="12dp"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:hint="Chọn ngân hàng"
+                android:padding="16dp"
+                android:textColor="@color/textBlack"
+                android:textColorHint="@color/textHint"
+                android:textSize="14sp"
+                app:carbon_cornerRadius="12dp" />
+
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Chủ tài khoản"
+                android:textColor="@color/textBlack" />
+
+            <EditText
+                android:id="@+id/edtBankAccountName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/shape_edt_rd12"
+                android:drawableStart="@drawable/ic_user"
+                android:drawablePadding="12dp"
+                android:drawableTint="#64748B"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:hint="Nhập tên chủ tài khoản"
+                android:padding="16dp"
+                android:textColor="@color/textBlack"
+                android:textColorHint="@color/textHint"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Số tài khoản"
+                android:textColor="@color/textBlack" />
+
+            <EditText
+                android:id="@+id/edtBankNumber"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/shape_edt_rd12"
+                android:drawableStart="@drawable/ic_link_bank"
+                android:drawablePadding="12dp"
+                android:drawableTint="#64748B"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:hint="Nhập số tài khoản ngân hàng"
+                android:maxLength="20"
+                android:inputType="number"
+                android:padding="16dp"
+                android:textColor="@color/textBlack"
+                android:textColorHint="@color/textHint"
+                android:textSize="14sp" />
+
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+    <carbon.widget.TextView
+        android:id="@+id/btnVerify"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="16dp"
+        android:background="@color/colorPrimary"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="Lưu tài khoản"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:layout_editor_absoluteX="24dp" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

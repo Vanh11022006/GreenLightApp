@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@color/backgroundEdt"
+    android:orientation="vertical"
+    android:padding="12dp"
+    app:carbon_cornerRadius="12dp">
+
+    <TextView
+        android:id="@+id/tvForestOrderProject"
+        style="@style/ProfitHeading" />
+
+    <TextView
+        android:id="@+id/tvForestOrderPack"
+        style="@style/ProfitNote"
+        android:layout_marginTop="4dp" />
+
+    <TextView
+        android:id="@+id/tvForestOrderProfit"
+        style="@style/ProfitNote"
+        android:layout_marginTop="6dp" />
+
+    <Button
+        android:id="@+id/btnForestOrderDetail"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/forest_order_detail"
+        android:textAllCaps="false"
+        android:textColor="@color/colorPrimary" />
+
+    <Button
+        android:id="@+id/btnForestOrderCertificate"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/forest_certificate"
+        android:textAllCaps="false"
+        android:textColor="@color/colorPrimary" />
+
+    <Button
+        android:id="@+id/btnForestCalculation"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/forest_profit_calculation"
+        android:textAllCaps="false"
+        android:textColor="@color/colorPrimary" />
+</carbon.widget.LinearLayout>

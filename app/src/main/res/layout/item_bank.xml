@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="8dp"
+    android:background="@drawable/shape_edt_rd12"
+    android:gravity="center"
+    android:orientation="horizontal">
+
+    <carbon.widget.ImageView
+        android:id="@+id/imvBank"
+        android:layout_width="70dp"
+        android:layout_height="70dp"
+        android:layout_marginStart="16dp"
+        android:background="@color/white"
+        android:outlineAmbientShadowColor="@color/shadow"
+        android:src="@drawable/ic_business"
+        app:carbon_cornerRadius="12dp"
+        app:carbon_elevation="2dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="10dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="16dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvNameBank"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="bank"
+            android:textColor="@color/textBlack"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="bank"
+            android:textColor="@color/textGreyDark"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+</LinearLayout>
