@@ -1,0 +1,535 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.profile.ProfileFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="66dp"
+            android:gravity="center">
+
+            <carbon.widget.ImageView
+                android:id="@+id/imvAvatar"
+                android:layout_width="74dp"
+                android:layout_height="74dp"
+                android:layout_marginStart="28dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_user_empty"
+                app:carbon_cornerRadius="37dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvUserName"
+                    style="@style/TextGreyDark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_bold"
+                    android:text="Nguyễn Văn A"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvRegency"
+                    style="@style/TextGreyWhite"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Trưởng phòng"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvStatusVerify"
+                    style="@style/TextGreyWhite"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:drawableStart="@drawable/ic_not_verify"
+                    android:drawablePadding="8dp"
+                    android:text="Chưa xác minh"
+                    android:textColor="#FDB022"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+        <carbon.widget.LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/ic_profile_bg_card"
+            android:gravity="top"
+            app:carbon_cornerRadius="24dp">
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Khu rừng đã tài trợ:"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11sdp" />
+
+                    <TextView
+                        android:id="@+id/tvNumberProject"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/sf_pro_display_bold"
+                        android:text="2"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11sdp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Số cây đã trồng:"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11sdp" />
+
+                    <TextView
+                        android:id="@+id/tvNumberTree"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/sf_pro_display_bold"
+                        android:text="400"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11sdp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Khí thải giảm nhiều:"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11sdp" />
+
+                    <TextView
+                        android:id="@+id/tvNumberEmissions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/sf_pro_display_bold"
+                        android:text="0 Tấn"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11sdp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnMyForest"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="11dp"
+                    android:layout_marginBottom="6dp"
+                    android:drawableEnd="@drawable/ic_arrow_right_yellow"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/sf_pro_display_bold"
+                    android:gravity="center"
+                    android:paddingVertical="10dp"
+                    android:text="@string/detail"
+                    android:textColor="@color/textYellow"
+                    android:textSize="@dimen/_10sdp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="13dp"
+                android:gravity="center">
+
+                <carbon.widget.LinearLayout
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:background="@color/transparentClick"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    app:carbon_cornerRadius="60dp">
+
+
+                    <carbon.widget.ConstraintLayout
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
+                        android:background="@drawable/ic_certify"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        app:carbon_cornerRadius="50dp">
+
+                        <ImageView
+                            android:id="@+id/imageView3"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_certification"
+                            app:layout_constraintBottom_toTopOf="@+id/tvCertification"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tvCertify"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="@font/sf_pro_display_bold"
+                            android:gravity="center"
+                            android:text="2"
+                            android:textColor="@color/textBlack"
+                            android:textSize="@dimen/_15sdp"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tvCertification"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="Chứng nhận"
+                            android:textColor="#475569"
+                            android:textSize="@dimen/_10sdp"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/imageView3" />
+
+
+                    </carbon.widget.ConstraintLayout>
+
+
+                </carbon.widget.LinearLayout>
+            </LinearLayout>
+
+        </carbon.widget.LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical">
+
+            <carbon.widget.TextView
+                android:id="@+id/btnInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_profile_circle"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Thông tin tài khoản"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnAdminCatalog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Quản lý danh mục"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnAdminRegistrations"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Xử lý đăng ký"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnVerifyAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_verify_account"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Xác minh tài khoản"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnContract"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_contract"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Hợp đồng của bạn"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnMyGifts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_gift_outline"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Quà của tôi"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnCertificate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_certificate"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Chứng chỉ"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnAccountBank"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_link_bank"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Liên kết thẻ ngân hàng"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnInvestmentHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_investment_history"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Lịch sử tài trợ"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnPartnerList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_partner_list"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Danh sách đối tác"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnCollaborators"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_people"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Trở thành cộng tác viên"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnChangePass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_change_pass"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Đổi mật khẩu"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="10dp"
+                android:background="@color/backgroundBtnDisable" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnContact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Liên Hệ"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnPolicyAndTerms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Chính sách và điều khoản"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <carbon.widget.TextView
+                android:id="@+id/btnSupport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawableEnd="@drawable/ic_forwar_calender"
+                android:drawableTint="@color/textBlueDarkV2"
+                android:fontFamily="@font/sf_pro_display_medium"
+                android:paddingVertical="12dp"
+                android:text="Hỗ trợ"
+                android:textColor="@color/textBlueDarkV2"
+                android:textSize="16sp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="10dp"
+                android:background="@color/backgroundBtnDisable" />
+
+            <carbon.widget.LinearLayout
+                android:id="@+id/btnLogout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="@dimen/_80sdp"
+                android:gravity="center"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_rippleColor="@color/transparentClick">
+
+                <carbon.widget.TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:drawableStart="@drawable/ic_logout"
+                    android:drawablePadding="12dp"
+                    android:fontFamily="@font/sf_pro_display_medium"
+                    android:paddingVertical="12dp"
+                    android:text="Đăng xuất"
+                    android:textColor="#D8464D"
+                    android:textSize="16sp" />
+            </carbon.widget.LinearLayout>
+
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profit_title">Lợi nhuận ước tính</string>
+    <string name="profit_select_tree">Chọn loài cây</string>
+    <string name="profit_tree_count">Số cây tài trợ</string>
+    <string name="profit_unit_price">%1$s · %2$s/cây</string>
+    <string name="profit_minus_description">Giảm số cây</string>
+    <string name="profit_plus_description">Tăng số cây</string>
+    <string name="profit_count_prompt">Nhập số cây để xem ước tính</string>
+    <string name="profit_count_invalid">Số cây phải là số nguyên từ 1 trở lên.</string>
+    <string name="profit_count_max">Số cây tối đa là %1$s.</string>
+    <string name="profit_capital">Tổng tiền tài trợ ước tính</string>
+    <string name="profit_five_years">Lợi nhuận mô phỏng sau 5 năm</string>
+    <string name="profit_assumption" formatted="false">Giả định 8%/năm, tính lãi đơn trong 5 năm.</string>
+    <string name="profit_cumulative">Lợi nhuận mô phỏng lũy kế</string>
+    <string name="profit_chart_description">Biểu đồ lợi nhuận mô phỏng lũy kế theo năm</string>
+    <string name="profit_loading">Đang cập nhật ước tính…</string>
+    <string name="profit_catalog_loading">Đang tải danh sách loài cây…</string>
+    <string name="profit_load_error">Không tải được ước tính.</string>
+    <string name="profit_catalog_error">Không tải được danh sách loài cây.</string>
+    <string name="profit_retry">Thử lại</string>
+    <string name="profit_register">Trồng cây ngay</string>
+
+    <style name="ProfitHeading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/textBlack</item>
+        <item name="android:fontFamily">@font/sf_pro_display_semibold</item>
+    </style>
+
+    <style name="ProfitNote">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/textGreyDark</item>
+    </style>
+
+    <style name="ProfitAmount" parent="ProfitHeading">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/colorPrimary</item>
+    </style>
+
+    <style name="ProfitStep" parent="@android:style/Widget.Material.Button.Borderless">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/colorPrimary</item>
+    </style>
+</resources>

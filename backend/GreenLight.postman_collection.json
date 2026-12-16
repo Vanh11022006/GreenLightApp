@@ -1,0 +1,831 @@
+{
+  "info": {
+    "name": "GreenLight API — Demo User và Admin",
+    "description": "Chạy trên backend demo. Thư mục Kịch bản kiểm thử tạo hai đơn thật trong cơ sở dữ liệu demo và thay đổi số dư tài khoản mẫu. Chạy các request theo thứ tự, mỗi lần một lượt. Có thể chạy riêng Kiểm tra server trước.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "userPhone",
+      "value": "0346578599",
+      "type": "string"
+    },
+    {
+      "key": "adminPhone",
+      "value": "0944088601",
+      "type": "string"
+    },
+    {
+      "key": "demoPassword",
+      "value": "123456",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "lam-dong",
+      "type": "string"
+    },
+    {
+      "key": "packId",
+      "value": "lam-dong:one",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "approvedOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rejectedOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "openingBalance",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Kiểm tra server",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+              "pm.test(\"PostgreSQL đã kết nối\", () => pm.expect(data.database).to.equal(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Kịch bản kiểm thử",
+      "item": [
+        {
+          "name": "Đăng nhập User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Vai trò user\", () => pm.expect(data.user.account_role).to.equal(\"user\"));",
+                  "if (!data.error && data.user.account_role === \"user\") pm.collectionVariables.set(\"userToken\", data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account\": \"{{userPhone}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/mobile/account/login",
+            "description": "Request lưu access_token tự động cho các bước dùng header token."
+          }
+        },
+        {
+          "name": "Đăng nhập Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Vai trò admin\", () => pm.expect(data.user.account_role).to.equal(\"admin\"));",
+                  "if (!data.error && data.user.account_role === \"admin\") pm.collectionVariables.set(\"adminToken\", data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account\": \"{{adminPhone}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/mobile/account/login",
+            "description": "Request lưu access_token tự động cho các bước dùng header token."
+          }
+        },
+        {
+          "name": "User gọi API Admin bị từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"User không có quyền quản trị\", () => pm.expect(data.error).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/registrations"
+          }
+        },
+        {
+          "name": "Danh sách dự án",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Dự án mẫu đang mở\", () => pm.expect(data.data.some(item => item._id === pm.collectionVariables.get(\"projectId\"))).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/mobile/config/projects"
+          }
+        },
+        {
+          "name": "Gói cây của dự án",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Có gói cây mẫu\", () => pm.expect(data.data.some(item => item._id === pm.collectionVariables.get(\"packId\"))).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/mobile/config/get_package?project_id={{projectId}}"
+          }
+        },
+        {
+          "name": "Ghi nhận số dư ban đầu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Có số dư hợp lệ\", () => pm.expect(data.data.vnd).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"openingBalance\", String(data.data.vnd));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/user/wallet"
+          }
+        },
+        {
+          "name": "Tạo đơn để duyệt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Có mã đăng ký mới\", () => pm.expect(data.transaction.id).to.be.a(\"string\").and.not.empty);",
+                  "if (!data.error) pm.collectionVariables.set(\"approvedOrderId\", data.transaction.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{projectId}}\",\n  \"tree_id\": \"lim\",\n  \"package_quantities\": {\n    \"{{packId}}\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/mobile/transaction/add",
+            "description": "Server tự tính tổng tiền theo gói và loài cây. Gói demo 1 cây Lim xanh có giá 100.000 đồng."
+          }
+        },
+        {
+          "name": "Thanh toán đơn lần đầu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Giao dịch đã thanh toán\", () => pm.expect(data.status).to.equal(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/transaction/confirm_demo_payment?id={{approvedOrderId}}"
+          }
+        },
+        {
+          "name": "Gửi lại thanh toán cùng đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Giao dịch đã thanh toán\", () => pm.expect(data.status).to.equal(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/transaction/confirm_demo_payment?id={{approvedOrderId}}"
+          }
+        },
+        {
+          "name": "Kiểm tra chỉ trừ tiền một lần",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Số dư giảm đúng 100.000 đồng\", () => pm.expect(data.data.vnd).to.equal(Number(pm.collectionVariables.get(\"openingBalance\")) - 100000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/user/wallet"
+          }
+        },
+        {
+          "name": "Admin thấy đơn mới",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "const order = data.registrations.find(item => item.id === pm.collectionVariables.get(\"approvedOrderId\"));",
+                  "pm.test(\"Đơn ở trạng thái PENDING\", () => { pm.expect(order).to.exist; pm.expect(order.status).to.equal(\"PENDING\"); pm.expect(order.total).to.equal(100000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/registrations"
+          }
+        },
+        {
+          "name": "Admin duyệt đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Trạng thái APPROVED\", () => pm.expect(data.status).to.equal(\"APPROVED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/registrations/{{approvedOrderId}}/status"
+          }
+        },
+        {
+          "name": "User thấy đơn đã duyệt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "const order = data.list.find(item => item._id === pm.collectionVariables.get(\"approvedOrderId\"));",
+                  "pm.test(\"Lịch sử thấy APPROVED\", () => { pm.expect(order).to.exist; pm.expect(order.registration_status_code).to.equal(\"APPROVED\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/user/history_invest"
+          }
+        },
+        {
+          "name": "Admin hoàn tất đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Trạng thái COMPLETED\", () => pm.expect(data.status).to.equal(\"COMPLETED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/registrations/{{approvedOrderId}}/status"
+          }
+        },
+        {
+          "name": "User thấy đơn trong Khu rừng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Có đơn đã hoàn tất\", () => pm.expect(data.list_history.some(item => item.id === pm.collectionVariables.get(\"approvedOrderId\"))).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/transaction/sum2"
+          }
+        },
+        {
+          "name": "Mở chứng chỉ mẫu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Chứng chỉ là ảnh PNG\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/certificates/{{approvedOrderId}}"
+          }
+        },
+        {
+          "name": "Tạo đơn để từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Có mã đăng ký mới\", () => pm.expect(data.transaction.id).to.be.a(\"string\").and.not.empty);",
+                  "if (!data.error) pm.collectionVariables.set(\"rejectedOrderId\", data.transaction.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{projectId}}\",\n  \"tree_id\": \"lim\",\n  \"package_quantities\": {\n    \"{{packId}}\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/mobile/transaction/add",
+            "description": "Server tự tính tổng tiền theo gói và loài cây. Gói demo 1 cây Lim xanh có giá 100.000 đồng."
+          }
+        },
+        {
+          "name": "Thanh toán đơn thứ hai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Giao dịch đã thanh toán\", () => pm.expect(data.status).to.equal(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/transaction/confirm_demo_payment?id={{rejectedOrderId}}"
+          }
+        },
+        {
+          "name": "Admin từ chối và hoàn tiền",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Trạng thái REJECTED\", () => pm.expect(data.status).to.equal(\"REJECTED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\",\n  \"reason\": \"Hết suất trồng cây demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/registrations/{{rejectedOrderId}}/status"
+          }
+        },
+        {
+          "name": "Gửi lại từ chối cùng đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Trạng thái REJECTED\", () => pm.expect(data.status).to.equal(\"REJECTED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\",\n  \"reason\": \"Hết suất trồng cây demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/registrations/{{rejectedOrderId}}/status"
+          }
+        },
+        {
+          "name": "User thấy lý do từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "const order = data.list.find(item => item._id === pm.collectionVariables.get(\"rejectedOrderId\"));",
+                  "pm.test(\"Lịch sử thấy REJECTED\", () => { pm.expect(order).to.exist; pm.expect(order.registration_status_code).to.equal(\"REJECTED\"); pm.expect(order.rejection_reason).to.equal(\"Hết suất trồng cây demo\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/user/history_invest"
+          }
+        },
+        {
+          "name": "Kiểm tra chỉ hoàn tiền một lần",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Chỉ còn khoản trừ của đơn đã hoàn tất\", () => pm.expect(data.data.vnd).to.equal(Number(pm.collectionVariables.get(\"openingBalance\")) - 100000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/user/wallet"
+          }
+        },
+        {
+          "name": "Xem lịch sử ví",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"API thành công\", () => pm.expect(data.error, data.msg).to.equal(false));",
+                  "pm.test(\"Có các dòng thanh toán và hoàn tiền\", () => { pm.expect(data.list.some(item => item.diff === -100000)).to.equal(true); pm.expect(data.list.some(item => item.diff === 100000)).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/mobile/user/history_vn"
+          }
+        }
+      ]
+    }
+  ]
+}

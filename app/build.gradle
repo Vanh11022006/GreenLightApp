@@ -1,0 +1,126 @@
+plugins {
+    id 'com.android.application'
+}
+def localBackendUrl = providers.fileContents(rootProject.layout.projectDirectory.file('greenlight.local.properties'))
+    .asText.map { contents ->
+        def settings = new Properties()
+        settings.load(new StringReader(contents))
+        settings.getProperty('greenlightBackendUrl', '')
+    }
+def greenlightBackendUrl = providers.gradleProperty('greenlightBackendUrl').orElse(localBackendUrl).orElse('').get().trim()
+if (greenlightBackendUrl && !(greenlightBackendUrl ==~ /https?:\/\/[A-Za-z0-9.\-]+(:[0-9]+)?\/api\//)) {
+    throw new GradleException('greenlightBackendUrl phải có dạng http(s)://host[:port]/api/')
+}
+android {
+    namespace "com.greenlightvietnam.greenlight"
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.greenlightapp"
+        minSdk 28
+        targetSdkVersion 33
+        versionCode 17
+        versionName "1.1.2"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField 'String', 'BACKEND_URL', "\"${greenlightBackendUrl}\""
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        viewBinding true
+    }
+}
+
+def validateReleaseBackendUrl = tasks.register('validateReleaseBackendUrl') {
+    inputs.property('backendUrl', greenlightBackendUrl)
+    doLast {
+        if (inputs.properties.backendUrl.startsWith('http://')) {
+            throw new GradleException('Bản release yêu cầu HTTPS. Hãy đặt greenlightBackendUrl thành https://host/api/ hoặc để trống để chạy cục bộ.')
+        }
+    }
+}
+tasks.matching { it.name in ['preReleaseBuild', 'generateReleaseBuildConfig'] }.configureEach {
+    dependsOn validateReleaseBackendUrl
+}
+
+def verifyJavaSources = tasks.register('verifyJavaSources') {
+    def kotlinSources = fileTree('src') { include '**/*.kt', '**/*.kts' }
+    inputs.files(kotlinSources)
+    doLast {
+        if (!kotlinSources.isEmpty()) {
+            throw new GradleException('Mã nguồn Android của GreenLight dùng Java. Hãy chuyển các tệp sau: '
+                    + kotlinSources.files.collect { project.relativePath(it) }.sort().join(', '))
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn verifyJavaSources }
+
+// The resolved standard library already contains the former JDK 7 and JDK 8 extensions.
+configurations.configureEach {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
+dependencies {
+    // Android
+    implementation 'androidx.core:core:1.10.1'
+    implementation 'androidx.activity:activity:1.6.1'
+    implementation 'androidx.fragment:fragment:1.6.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation "com.google.android.material:material:1.9.0"
+    constraints {
+        implementation 'androidx.lifecycle:lifecycle-livedata:2.6.1'
+    }
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+    implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.5'
+    implementation 'com.trello.rxlifecycle4:rxlifecycle-components:4.0.2'
+    implementation 'com.google.code.gson:gson:2.8.5'
+
+    //shadow
+    implementation 'tk.zielony:carbon:0.17.0'
+    // chart
+    // pinview
+    implementation 'io.github.chaosleung:pinview:1.4.4'
+
+    // image
+
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
+
+    //size layout
+    implementation 'com.intuit.sdp:sdp-android:1.0.6'
+
+    // eventbus
+    implementation 'org.greenrobot:eventbus:3.3.1'
+
+    // Permissions
+    implementation 'com.karumi:dexter:6.2.3'
+
+    // get file (image,video)
+    implementation 'com.github.zhihu:matisse:v0.5.3-beta3'
+
+    // qr code
+    implementation 'com.google.zxing:core:3.3.0'
+    implementation 'com.github.yuriy-budiyev:code-scanner:2.3.2'
+
+    implementation 'com.youth.banner:banner:2.1.0'
+
+    // chart
+    implementation 'com.github.PhilJay:MPAndroidChart:3.1.0'
+
+    implementation 'com.github.yarolegovich:DiscreteScrollView:1.5.1'
+
+}

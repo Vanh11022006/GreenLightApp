@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    tools:context=".ui.login.ForgotPassActivity">
+
+
+    <include
+        android:id="@+id/include"
+        layout="@layout/view_top_bar_login" />
+
+    <TextView
+        style="@style/TextGreyDark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/content_forgot_pass" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="23dp">
+
+        <TextView
+            style="@style/TextGreyDark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/sf_pro_display_semibold"
+            android:text="@string/title_login_account"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/sf_pro_display_semibold"
+            android:gravity="center"
+            android:text=" *"
+            android:textColor="@color/red"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <com.greenlightvietnam.greenlight.ui.base.FormField
+        android:id="@+id/edtAccount"
+        style="@style/EdtInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/shape_edt"
+        android:drawableStart="@drawable/ic_call"
+        android:drawablePadding="12dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:hint="@string/input_account"
+        android:imeOptions="actionDone"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        app:errorText="@string/error_input_phone_empty"
+        app:errorTextColor="@color/errorNotification"
+        app:fieldType="phone" />
+
+
+    <carbon.widget.TextView
+        android:id="@+id/btnNext"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="@color/backgroundBtnDisable"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="@string/next"
+        app:carbon_elevation="0dp"
+        app:carbon_elevationShadowColor="@android:color/transparent" />
+
+</LinearLayout>

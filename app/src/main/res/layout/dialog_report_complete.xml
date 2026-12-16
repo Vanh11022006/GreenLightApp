@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    android:orientation="vertical"
+    app:carbon_cornerRadius="16dp">
+
+    <ImageView
+        android:id="@+id/btnClose"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right"
+        android:padding="16dp"
+        android:src="@drawable/ic_close" />
+
+    <ImageView
+        android:layout_width="250dp"
+        android:layout_height="220dp"
+        android:layout_gravity="center"
+        android:src="@drawable/ic_complete_report" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/sf_pro_display_bold"
+        android:gravity="center"
+        android:text="Cảm ơn bạn đã phản hồi"
+        android:textColor="@color/textBlack"
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="Chúng tôi sẽ liên hệ lại cho bạn\ntrong thời gian sớm nhất"
+        android:textColor="@color/textGreyDark"
+        android:textSize="14sp" />
+
+    <carbon.widget.TextView
+        android:id="@+id/btnHotline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="30dp"
+        android:layout_marginBottom="16dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:gravity="center"
+        android:paddingVertical="16dp"
+        android:text="Gọi Hotline"
+        android:textColor="@color/colorPrimary"
+        android:textSize="16sp"
+        app:carbon_cornerRadius="12dp"
+        app:carbon_stroke="@color/colorPrimary"
+        app:carbon_strokeWidth="1dp" />
+</carbon.widget.LinearLayout>

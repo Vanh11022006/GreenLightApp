@@ -1,0 +1,182 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+        <item name="android:windowAnimationStyle">@style/CustomActivityLeftRight</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="AppThemeMain" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+        <item name="android:windowAnimationStyle">@style/CustomActivityLeftRight</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="AppThemeLogin" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:screenOrientation">locked</item>
+        <item name="android:windowAnimationStyle">@style/CustomActivityLeftRight</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="AppThemeOnboarding" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@android:color/transparent</item>
+        <item name="android:windowBackground">@drawable/face_splash</item>
+        <item name="android:screenOrientation">locked</item>
+        <item name="android:windowAnimationStyle">@style/CustomActivityLeftRight</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+
+    <style name="CustomActivityLeftRight" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_right</item>
+    </style>
+
+    <style name="CustomActivityUpDown" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_to_up</item>
+        <item name="android:activityOpenExitAnimation">@anim/slide_to_down</item>
+        <item name="android:activityCloseEnterAnimation">@anim/slide_to_up</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_to_down</item>
+    </style>
+
+    <style name="TextBlack" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textBlack</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+
+    <style name="EdtInput" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textBlack</item>
+        <item name="android:textColorHint">@color/textHint</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+
+    <style name="TextGreyWhite" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textGreyWhite</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+
+    <style name="TextGreyDark" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textGreyDark</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+    <style name="TextBlueDark" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textBlueDark</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+    <style name="TextBlueDarkV2" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textBlueDarkV2</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+
+    <style name="TextGreen" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_regular</item>
+    </style>
+
+    <style name="TextBlackMedium" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textBlack</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_medium</item>
+    </style>
+
+    <style name="TextTitle" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/textBlack</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_bold</item>
+    </style>
+
+
+    <style name="TextWhite" parent="android:Widget.TextView">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextWhiteBr" parent="android:Widget.TextView">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/sf_pro_display_medium</item>
+    </style>
+
+    <style name="TextWhiteCaps" parent="android:Widget.TextView">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="TextRed" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/red</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextError" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/red</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sf_pro_display_medium</item>
+    </style>
+
+    <style name="TextBtn" parent="carbon_TextView">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:shadowDx">2</item>
+        <item name="android:shadowDy">4</item>
+        <item name="android:shadowRadius">8</item>
+        <item name="android:paddingVertical" tools:ignore="NewApi">12dp</item>
+        <item name="android:background">@color/colorPrimary</item>
+        <item name="android:fontFamily">@font/sf_pro_display_medium</item>
+        <item name="carbon_cornerRadius">12dp</item>
+        <!--        <item name="carbon_elevation">5dp</item>-->
+        <item name="carbon_rippleColor">@color/transparentClick</item>
+        <!--        <item name="carbon_elevationShadowColor">@color/shadowPrimary</item>-->
+    </style>
+
+    //dialog
+
+    <style name="MyDialog" parent="@android:style/Theme.Dialog">
+        <item name="android:windowBackground">#00000000</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+
+    <style name="AppTabTextAppearance" parent="TextAppearance.Design.Tab">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/textBlack</item>
+        <item name="android:background">@color/white</item>
+        <item name="android:fontFamily">@font/sf_pro_display_semibold</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="TabLayoutStyle" parent="Base.Widget.Design.TabLayout">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+</resources>

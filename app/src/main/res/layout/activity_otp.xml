@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/paintView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    tools:context=".ui.login.OTPActivity">
+
+    <include
+        android:id="@+id/include"
+        layout="@layout/view_top_bar_login" />
+
+    <TextView
+        android:id="@+id/tvNotifyOtpSendInfo"
+        style="@style/TextGreyDark"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Mã OTP đã được gửi về số điện thoại +84 - 0123523***" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp">
+
+        <com.chaos.view.PinView
+            android:id="@+id/edtOTP"
+            style="@style/PinWidget.PinView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:cursorVisible="true"
+            android:imeOptions="actionDone"
+            android:inputType="number"
+            android:itemBackground="@color/backgroundEdt"
+            android:text=""
+            android:textColor="@color/textBlack"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:cursorColor="@color/colorPrimary"
+            app:cursorWidth="2dp"
+            app:hideLineWhenFilled="true"
+            app:itemCount="6"
+            app:itemHeight="50dp"
+            app:itemRadius="12dp"
+            app:itemSpacing="10dp"
+            app:itemWidth="@dimen/_38sdp"
+            app:lineColor="@color/backgroundEdt"
+            app:lineWidth="2dp"
+            app:viewType="rectangle"
+            tools:ignore="HardcodedText,MissingConstraints" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            tools:ignore="MissingConstraints">
+
+            <TextView
+                android:id="@+id/placeholder1"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:text="-"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/placeholder2"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginStart="10dp"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:text="-"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/placeholder3"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginStart="10dp"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:text="-"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/placeholder4"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginStart="10dp"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:text="-"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/placeholder5"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginStart="10dp"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:text="-"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/placeholder6"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginStart="10dp"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:text="-"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/tvErrorOtp"
+        style="@style/TextError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="17dp"
+        android:gravity="center"
+        android:text="Mã OTP không đúng. Vui lòng thử lại" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center">
+
+        <TextView
+            style="@style/TextBlack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/sf_pro_display_regular"
+            android:gravity="center"
+            android:text="@string/anwser_otp" />
+
+        <TextView
+            android:id="@+id/btnRefreshOtp"
+            style="@style/TextGreen"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/sf_pro_display_bold"
+            android:gravity="center"
+            android:paddingVertical="8dp"
+            android:paddingStart="2dp"
+            android:paddingEnd="10dp"
+            android:text="@string/refresh_otp" />
+
+    </LinearLayout>
+
+    <carbon.widget.TextView
+        android:id="@+id/btnVerify"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="148dp"
+        android:layout_marginBottom="30dp"
+        android:background="@color/backgroundBtnDisable"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="@string/verify" />
+
+</LinearLayout>

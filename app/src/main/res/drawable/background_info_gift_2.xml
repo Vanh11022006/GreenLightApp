@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="375dp"
+    android:height="812dp"
+    android:viewportWidth="375"
+    android:viewportHeight="812">
+  <path
+      android:pathData="M0,0h375v812h-375z"
+      android:fillColor="#3DAB25"/>
+  <path
+      android:pathData="M239.44,225.99L349.26,255.42A16.88,16.88 60,0 1,361.2 276.1L329.15,395.7A16.88,16.88 60,0 1,308.47 407.64L198.66,378.21A16.88,16.88 60,0 1,186.72 357.53L218.76,237.93A16.88,16.88 60,0 1,239.44 225.99z"
+      android:strokeAlpha="0.1"
+      android:fillColor="#ffffff"
+      android:fillAlpha="0.1"/>
+  <group>
+    <clip-path
+        android:pathData="M239.44,225.99L349.26,255.42A16.88,16.88 60,0 1,361.2 276.1L329.15,395.7A16.88,16.88 60,0 1,308.47 407.64L198.66,378.21A16.88,16.88 60,0 1,186.72 357.53L218.76,237.93A16.88,16.88 60,0 1,239.44 225.99z"/>
+    <path
+        android:pathData="M218.76,237.93C221.18,228.93 230.44,223.58 239.44,225.99L349.26,255.42C358.27,257.83 363.61,267.09 361.2,276.1L334.69,375.04L192.25,336.88L218.76,237.93Z"
+        android:strokeAlpha="0.1"
+        android:fillColor="#F5F5F5"
+        android:fillAlpha="0.1"/>
+    <group>
+      <clip-path
+          android:pathData="M218.76,237.93C221.18,228.93 230.44,223.58 239.44,225.99L349.26,255.42C358.27,257.83 363.61,267.09 361.2,276.1L334.69,375.04L192.25,336.88L218.76,237.93Z"/>
+    </group>
+  </group>
+  <path
+      android:pathData="M25.31,255.42L135.13,225.99A16.88,16.88 120,0 1,155.81 237.93L187.85,357.53A16.88,16.88 120,0 1,175.91 378.21L66.1,407.64A16.88,16.88 120,0 1,45.42 395.7L13.37,276.1A16.88,16.88 120,0 1,25.31 255.42z"
+      android:strokeAlpha="0.1"
+      android:fillColor="#ffffff"
+      android:fillAlpha="0.1"/>
+  <group>
+    <clip-path
+        android:pathData="M25.31,255.42L135.13,225.99A16.88,16.88 120,0 1,155.81 237.93L187.85,357.53A16.88,16.88 120,0 1,175.91 378.21L66.1,407.64A16.88,16.88 120,0 1,45.42 395.7L13.37,276.1A16.88,16.88 120,0 1,25.31 255.42z"/>
+    <path
+        android:pathData="M13.37,276.1C10.96,267.09 16.3,257.83 25.31,255.42L135.13,225.99C144.13,223.58 153.39,228.92 155.81,237.93L182.32,336.88L39.88,375.04L13.37,276.1Z"
+        android:strokeAlpha="0.1"
+        android:fillColor="#F5F5F5"
+        android:fillAlpha="0.1"/>
+    <group>
+      <clip-path
+          android:pathData="M13.37,276.1C10.96,267.09 16.3,257.83 25.31,255.42L135.13,225.99C144.13,223.58 153.39,228.92 155.81,237.93L182.32,336.88L39.88,375.04L13.37,276.1Z"/>
+    </group>
+  </group>
+</vector>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/paintView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <ImageView
+        android:id="@+id/imvSuccess"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_register_success"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/tvContentSuccess"
+        style="@style/TextBlack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="38dp"
+        android:fontFamily="@font/sf_pro_display_bold"
+        android:gravity="center"
+        android:text="@string/content_register_success"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/tvWelcome"
+        style="@style/TextGreyWhite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="50dp"
+        android:layout_marginTop="38dp"
+        android:gravity="center"
+        android:text="@string/content_welcome" />
+
+    <carbon.widget.TextView
+        android:id="@+id/btnClose"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="129dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="@string/next" />
+
+</LinearLayout>

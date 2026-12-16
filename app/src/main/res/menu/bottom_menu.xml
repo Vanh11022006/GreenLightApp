@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/Home"
+        android:icon="@drawable/ic_tab_home"
+        android:title="@string/title_tab_home" />
+
+    <item
+        android:id="@+id/Tree"
+        android:icon="@drawable/ic_tab_tree"
+        android:title="@string/title_tab_tree" />
+
+    <item
+        android:id="@+id/placeholder"
+        android:title="" />
+
+    <item
+        android:id="@+id/Wallet"
+        android:icon="@drawable/ic_tab_wallet"
+        android:title="@string/title_tab_wallet" />
+
+    <item
+        android:id="@+id/Profile"
+        android:icon="@drawable/ic_person"
+        android:title="@string/title_tab_profile" />
+</menu>

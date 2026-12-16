@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    android:orientation="vertical"
+    app:carbon_cornerRadius="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/sf_pro_display_bold"
+            android:text="Khiếu nại"
+            android:textColor="@color/textBlack"
+            android:textSize="18sp" />
+
+        <ImageView
+            android:id="@+id/btnClose"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/backgroundBtnDisable" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="24dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="Ảnh khiếu nại"
+        android:textColor="@color/textBlack"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/viewEmptyImage"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/dash_line_full"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_upload_image" />
+
+        <TextView
+            android:id="@+id/tvNotifyUpload"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Nhấn vào đây để tải ảnh"
+            android:textColor="@color/textHint" />
+
+
+    </LinearLayout>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/viewImage"
+        android:layout_width="155dp"
+        android:layout_height="100dp"
+        android:layout_gravity="center"
+        android:layout_marginTop="8dp">
+
+        <carbon.widget.ImageView
+            android:id="@+id/imvReport"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/image_tree_demo"
+            app:carbon_cornerRadius="8dp" />
+
+        <carbon.widget.ImageView
+            android:id="@+id/btnRemoveImage"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="4dp"
+            android:background="@color/white"
+            android:padding="3dp"
+            android:src="@drawable/ic_close"
+            app:carbon_cornerRadius="8dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:ignore="MissingConstraints" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="24dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="Phản hồi từ bạn"
+        android:textColor="@color/textBlack"
+        android:textSize="14sp" />
+
+    <carbon.widget.LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:background="@color/backgroundBtnDisable"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:carbon_cornerRadius="12dp">
+
+
+        <carbon.widget.EditText
+            android:id="@+id/edtReport"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/backgroundBtn"
+            android:gravity="top"
+            android:hint="Nhập phản hồi khiếu nại tại đây"
+            android:padding="12dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/textHint"
+            android:textSize="14sp" />
+
+
+    </carbon.widget.LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="16dp">
+
+        <carbon.widget.TextView
+            android:id="@+id/btnCancel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/sf_pro_display_medium"
+            android:gravity="center"
+            android:paddingVertical="16dp"
+            android:text="Hủy"
+            android:textColor="@color/colorPrimary"
+            android:textSize="16sp"
+            app:carbon_cornerRadius="12dp"
+            app:carbon_stroke="@color/colorPrimary"
+            app:carbon_strokeWidth="1dp" />
+
+        <carbon.widget.TextView
+            android:id="@+id/btnReport"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@color/backgroundBtnDisable"
+            android:fontFamily="@font/sf_pro_display_medium"
+            android:gravity="center"
+            android:paddingVertical="16dp"
+            android:text="Khiếu nại"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            app:carbon_cornerRadius="12dp" />
+    </LinearLayout>
+
+</carbon.widget.LinearLayout>

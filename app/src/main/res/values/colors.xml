@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="red">#FF0000</color>
+    <color name="colorPrimary">#3DAB25</color>
+    <color name="colorPrimaryDark">#A5A5A5</color>
+    <color name="colorAccent">#4A4A4A</color>
+
+    <color name="yellow">#F2BA01</color>
+    <color name="shadowPrimary">#804AA428</color>
+    <color name="shadowPrimary2">#9A4AA428</color>
+    <color name="shadow">#59B4B4B4</color>
+    <color name="shadow2">#68D6D6D6</color>
+    <color name="transparentClick">#12000000</color>
+    <color name="transparentDialog">#37000000</color>
+
+    <color name="grayButtonDialog">#E2E2E2</color>
+    <color name="grayLoginSurface">#F7F7F7</color>
+
+    <color name="textBlack">#1E293B</color>
+    <color name="textBlueDark">#334155</color>
+    <color name="textBlueDarkV2">#475569</color>
+    <color name="textHint">#94A3B8</color>
+    <color name="textGreyWhite">#A2ACBD</color>
+    <color name="textGreyDark">#64748B</color>
+    <color name="textBlue">#0099FF</color>
+    <color name="textYellow">#FFE500</color>
+    <color name="textYellow2">#FDB022</color>
+
+    <color name="strokeEdt">#E5E5E5</color>
+    <color name="backgroundEdt">#F1F5F9</color>
+    <color name="backgroundBtnDisable">#E2E8F0</color>
+    <color name="backgroundBtn">#F8FAFC</color>
+
+    <color name="backgroundStepRegistered">#14C15A</color>
+
+    <color name="warningNotification">#FFC107</color>
+    <color name="errorNotification">#D8464D</color>
+
+</resources>

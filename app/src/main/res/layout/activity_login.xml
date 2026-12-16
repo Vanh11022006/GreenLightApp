@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:orientation="vertical"
+    tools:context=".ui.login.LoginActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/parent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_image_login"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:ignore="MissingConstraints" />
+
+        <carbon.widget.LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="190dp"
+            android:background="@color/white"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            app:carbon_cornerRadiusTopEnd="24dp"
+            app:carbon_cornerRadiusTopStart="24dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                style="@style/TextGreen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/sf_pro_display_bold"
+                android:text="@string/login"
+                android:textSize="32sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp">
+
+                <TextView
+                    style="@style/TextGreyDark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="@string/title_login_account"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:gravity="center"
+                    android:text=" *"
+                    android:textColor="@color/red"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <carbon.widget.LinearLayout
+                android:id="@+id/viewInputPhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@color/backgroundEdt"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="1dp"
+                app:carbon_cornerRadius="10dp"
+                app:carbon_strokeWidth="1dp">
+
+
+                <com.greenlightvietnam.greenlight.ui.base.FormField
+                    android:id="@+id/edtAccount"
+                    style="@style/EdtInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/backgroundEdt"
+                    android:drawableStart="@drawable/ic_call"
+                    android:drawablePadding="12dp"
+                    android:fontFamily="@font/sf_pro_display_medium"
+                    android:hint="@string/input_account"
+                    android:imeOptions="actionDone"
+                    android:paddingVertical="12dp"
+                    app:errorText="Vui lòng nhập số điện thoại"
+                    app:errorTextColor="@color/errorNotification"
+                    app:fieldType="phone" />
+
+            </carbon.widget.LinearLayout>
+
+            <TextView
+                android:id="@+id/tvErrorAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/error_input_account"
+                android:textColor="@color/errorNotification" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    style="@style/TextGreyDark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="@string/password"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:gravity="center"
+                    android:text=" *"
+                    android:textColor="@color/red"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <carbon.widget.LinearLayout
+                android:id="@+id/viewInputPass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@color/backgroundEdt"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="1dp"
+                app:carbon_cornerRadius="10dp">
+
+
+                <com.greenlightvietnam.greenlight.ui.base.FormField
+                    android:id="@+id/edtPass"
+                    style="@style/EdtInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/backgroundEdt"
+                    android:drawableStart="@drawable/ic_lock"
+                    android:drawablePadding="12dp"
+                    android:fontFamily="@font/sf_pro_display_medium"
+                    android:hint="@string/input_password"
+                    android:imeOptions="actionDone"
+                    android:paddingVertical="12dp"
+                    app:drawableIconPassInvisible="@drawable/ic_visible_pass"
+                    app:drawableIconPassVisible="@drawable/ic_invisible_pass"
+                    app:errorText="Vui lòng nhập số điện thoại"
+                    app:errorTextColor="@color/red"
+                    app:fieldType="pass"
+                    tools:ignore="RtlSymmetry" />
+
+            </carbon.widget.LinearLayout>
+
+            <TextView
+                android:id="@+id/tvErrorPass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/error_input_pass"
+                android:textColor="@color/errorNotification" />
+
+            <TextView
+                android:id="@+id/btnForgotPass"
+                style="@style/TextGreyDark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:gravity="center"
+                android:text="Quên mật khẩu ?"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <carbon.widget.TextView
+                    android:id="@+id/btnLogin"
+                    style="@style/TextBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@color/backgroundBtnDisable"
+                    android:fontFamily="@font/sf_pro_display_medium"
+                    android:text="@string/login"
+                    app:carbon_elevation="0dp"
+                    app:carbon_elevationShadowColor="@android:color/transparent" />
+
+                <carbon.widget.ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:background="#FAFAFF"
+                    android:padding="16dp"
+                    android:src="@drawable/ic_qrocde_face"
+                    android:visibility="gone"
+                    app:carbon_cornerRadius="12dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/backgroundBtnDisable" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:text="@string/or"
+                    android:textColor="#CBD5E1" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/backgroundBtnDisable" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvRegister"
+                style="@style/TextGreyDark"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="Bạn chưa có tài khoản? Đăng ký" />
+
+            <TextView
+                android:id="@+id/tvVersionName"
+                style="@style/TextGreyDark"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="Version"
+                android:textSize="10dp" />
+
+            <TextView
+                android:id="@+id/tvPolicy"
+                style="@style/TextGreyDark"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="42dp"
+                android:gravity="center"
+                android:text="Bằng việc đăng ký, Quý khách đã đồng ý với mọi Điều khoản &amp; Chính sách của Greenlight Việt Nam."
+                android:visibility="gone" />
+
+
+        </carbon.widget.LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.core.widget.NestedScrollView>

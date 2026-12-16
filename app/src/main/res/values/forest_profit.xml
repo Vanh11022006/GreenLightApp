@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forest_title">Khu rừng của tôi</string>
+    <string name="forest_profit_title">Lợi nhuận mô phỏng đến hôm nay</string>
+    <string name="forest_profit_basis">Tính đến %1$s</string>
+    <string name="forest_counted_orders">Đã tính %1$d đơn</string>
+    <string name="forest_counted_and_missing">%1$s · Còn %2$d đơn thiếu ngày hoàn tất</string>
+    <string name="forest_profit_assumption" formatted="false">Giả định 8%/năm · Khoản này chưa được cộng vào Ví</string>
+    <string name="forest_no_completed">Chưa có đơn hoàn tất để tính lợi nhuận.</string>
+    <string name="forest_no_completion_date">Chưa có ngày hoàn tất để tính</string>
+    <string name="forest_no_payment">Chưa có giao dịch thanh toán để tính</string>
+    <string name="forest_missing_payments">Tổng hiện bỏ qua %1$d đơn thiếu giao dịch thanh toán.</string>
+    <string name="forest_profit_unavailable">Chưa có dữ liệu lợi nhuận từ máy chủ.</string>
+    <string name="forest_loading">Đang tải dữ liệu khu rừng…</string>
+    <string name="forest_load_error">Không tải được dữ liệu khu rừng.</string>
+    <string name="forest_add_trees">+ Trồng cây</string>
+    <string name="forest_map_summary">%1$s khu rừng · %2$s cây</string>
+    <string name="forest_unnamed_project">Dự án trồng rừng</string>
+    <string name="forest_tree_count">%1$s cây</string>
+    <string name="forest_project_total">Tổng cộng %1$s cây</string>
+    <string name="forest_project_funded">Tự tài trợ · %1$s cây</string>
+    <string name="forest_project_gifts">Quà đã nhận · %1$s cây</string>
+    <string name="forest_project_seeds">Đổi bằng Seed · %1$s cây</string>
+    <string name="forest_seed_label">Đổi bằng Seed</string>
+    <string name="forest_funded_label">Tự tài trợ</string>
+    <string name="forest_gift_label">Quà đã nhận</string>
+    <string name="forest_project_orders">Các đơn trong khu rừng</string>
+    <string name="forest_order_detail">Xem chi tiết đơn</string>
+    <string name="forest_pack_and_count">%1$s · %2$d cây</string>
+    <string name="forest_order_profit_line">%1$s · Bắt đầu tính từ %2$s</string>
+    <string name="forest_profit_calculation">Xem cách tính</string>
+    <string name="forest_calc_paid">Số tiền đã thanh toán: %1$s</string>
+    <string name="forest_calc_completed">Hoàn tất ngày: %1$s</string>
+    <string name="forest_calc_days">Số ngày đã tính: %1$s ngày</string>
+    <string name="forest_calc_profit">Lợi nhuận mô phỏng đến hôm nay: %1$s</string>
+    <string name="forest_unknown_value">Chưa có dữ liệu</string>
+    <string name="forest_close">Đóng</string>
+    <string name="forest_certificate">Xem chứng chỉ</string>
+</resources>

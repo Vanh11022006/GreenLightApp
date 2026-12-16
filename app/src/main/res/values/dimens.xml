@@ -1,0 +1,8 @@
+<resources>
+
+    <dimen name="dp38">38dp</dimen>
+    <dimen name="dp156">192dp</dimen>
+    <dimen name="dp81">81dp</dimen>
+    <dimen name="dp90">90dp</dimen>
+
+</resources>

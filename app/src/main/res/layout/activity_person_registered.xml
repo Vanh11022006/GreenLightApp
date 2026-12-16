@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.login.PersonRegisteredActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/include"
+            layout="@layout/view_top_bar_login"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp" />
+
+        <TextView
+            style="@style/TextGreyDark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="6dp"
+            android:text="@string/describe_register" />
+
+
+        <carbon.widget.LinearLayout
+            android:id="@+id/btnPersonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="38dp"
+            android:background="@color/white"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            app:carbon_cornerRadius="12dp"
+            app:carbon_elevation="5dp"
+            app:carbon_elevationShadowColor="@color/colorPrimary">
+
+            <carbon.widget.ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="#F2FFF0"
+                android:padding="14dp"
+                android:src="@drawable/ic_personal"
+                app:carbon_cornerRadius="23dp" />
+
+            <TextView
+                style="@style/TextBlack"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="@string/i_am_personal" />
+        </carbon.widget.LinearLayout>
+
+
+        <carbon.widget.LinearLayout
+            android:id="@+id/btnBusiness"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="20dp"
+            android:background="@color/white"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            app:carbon_cornerRadius="12dp"
+            app:carbon_elevation="5dp"
+            app:carbon_elevationShadowColor="@color/colorPrimary">
+
+            <carbon.widget.ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="#F2FFF0"
+                android:padding="14dp"
+                android:src="@drawable/ic_business"
+                app:carbon_cornerRadius="23dp" />
+
+            <TextView
+                style="@style/TextBlack"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="@string/i_am_business" />
+        </carbon.widget.LinearLayout>
+    </LinearLayout>
+
+
+    <carbon.widget.TextView
+        android:id="@+id/btnRegister"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="50dp"
+        android:background="@color/backgroundBtnDisable"
+        android:text="@string/verify"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

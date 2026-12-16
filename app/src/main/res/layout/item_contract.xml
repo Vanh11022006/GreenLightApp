@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="24dp"
+    android:layout_marginTop="20dp"
+    android:background="@color/white"
+    app:carbon_cornerRadius="12dp"
+    app:carbon_elevation="5dp"
+    app:carbon_elevationShadowColor="@color/shadow">
+
+
+    <carbon.widget.LinearLayout
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginVertical="14dp"
+        android:layout_marginStart="16dp"
+        android:background="#F5FFF9"
+        android:padding="13dp"
+        app:carbon_cornerRadius="30dp">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_contract_item" />
+
+    </carbon.widget.LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvContractName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/sf_pro_display_bold"
+            android:text="Hợp đồng 1"
+            android:textColor="@color/textBlack"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvContractPack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/sf_pro_display_medium"
+            android:text="Gói 1"
+            android:textColor="@color/textHint"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvContractStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/sf_pro_display_medium"
+            android:text="@string/sign_confirmation"
+            android:textColor="@color/textBlue"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+
+    <ImageView
+        android:id="@+id/btnDownload"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:background="@color/colorPrimary"
+        android:paddingHorizontal="6dp"
+        android:src="@drawable/ic_contract_download" />
+
+
+</carbon.widget.LinearLayout>

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.profile.CollaboratorsActivity">
+
+    <include
+        android:id="@+id/include6"
+        layout="@layout/view_top_bar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/include6">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/_130sdp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Thông tin cộng tác viên"
+                android:textColor="@color/textBlack"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    style="@style/TextGreyDark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="@string/full_name"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:gravity="center"
+                    android:text=" *"
+                    android:textColor="@color/red"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <com.greenlightvietnam.greenlight.ui.base.FormField
+                android:id="@+id/edtName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/shape_edt"
+                android:drawableStart="@drawable/ic_person"
+                android:drawablePadding="12dp"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:hint="@string/input_full_name"
+                android:imeOptions="actionNext"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="13dp"
+                style="@style/EdtInput"
+                app:errorText="@string/error_input_full_name"
+                app:fieldType="textEmpty" />
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    style="@style/TextGreyDark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="@string/phone"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:gravity="center"
+                    android:text=" *"
+                    android:textColor="@color/red"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <com.greenlightvietnam.greenlight.ui.base.FormField
+                android:id="@+id/edtAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/shape_edt"
+                android:drawableStart="@drawable/ic_call"
+                android:drawablePadding="12dp"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:hint="@string/input_phone"
+                android:imeOptions="actionNext"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="13dp"
+                style="@style/EdtInput"
+                app:errorText="@string/error_input_phone_empty"
+                app:fieldType="textEmpty" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    style="@style/TextGreyDark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:text="@string/email"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:gravity="center"
+                    android:text=" *"
+                    android:textColor="@color/red"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <com.greenlightvietnam.greenlight.ui.base.FormField
+                android:id="@+id/edtEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/shape_edt"
+                android:drawableStart="@drawable/ic_call"
+                android:drawablePadding="12dp"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:hint="@string/input_email"
+                android:imeOptions="actionNext"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="13dp"
+                style="@style/EdtInput"
+                app:errorText="@string/error_input_email_empty"
+                app:fieldType="textEmpty" />
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="Mô tả bản thân"
+                android:textColor="@color/textBlack"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/edtNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/shape_edt"
+                android:drawablePadding="12dp"
+                android:fontFamily="@font/sf_pro_display_regular"
+                android:gravity="top"
+                android:hint="Mô tả bản thân"
+                android:imeOptions="actionNext"
+                android:minLines="4"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="13dp"
+                android:textColor="@color/textGreyDark"
+                android:textColorHint="@color/textHint"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <carbon.widget.TextView
+        android:id="@+id/btnSave"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="@dimen/_50sdp"
+        android:background="@color/colorPrimary"
+        android:text="@string/verify"
+        android:textSize="16sp"
+        app:carbon_cornerRadius="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:layout_editor_absoluteX="24dp" />¬
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="24dp"
+    android:layout_marginTop="20dp"
+    android:layout_marginBottom="20dp"
+    android:background="@color/white"
+    android:orientation="vertical"
+    android:padding="12dp"
+    app:carbon_cornerRadius="16dp"
+    app:carbon_elevation="10dp"
+    app:carbon_elevationShadowColor="@color/shadow">
+
+    <carbon.widget.ImageView
+        android:id="@+id/imvTree"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/image_tree_demo"
+        app:carbon_cornerRadius="16dp" />
+
+    <TextView
+        android:id="@+id/tvNameTree"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="Cây Mega3P"
+        android:textColor="@color/textBlack"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="marquee"
+        android:maxLines="2"
+        android:text="Mega3P được nghiên cứu và lai giống khoa học, mang những đặc điểm gen quý báu."
+        android:textColor="@color/textGreyDark"
+        android:textSize="12sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="10dp"
+        android:background="@drawable/dash_line" />
+
+    <LinearLayout
+        android:id="@+id/btnDetailTree"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/view_detail"
+            android:textColor="@color/textBlue"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_arrow_right_yellow"
+            app:tint="@color/textBlue" />
+    </LinearLayout>
+
+
+</carbon.widget.LinearLayout>

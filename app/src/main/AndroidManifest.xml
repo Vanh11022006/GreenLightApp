@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="true" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+
+    <application
+        android:name=".MainApp"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:icon="@drawable/ic_logo"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="@drawable/ic_logo"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true"
+        tools:replace="android:allowBackup">
+
+<!--         <meta-data android:name="com.bumptech.glide.integration.okhttp.OkHttpGlideModule" tools:node="remove"/>-->
+        <!-- both meta-data works. Choice one -->
+<!--        <meta-data android:name="com.greenlightvietnam.greenlight.utils.MyGlideModule" android:value="AppGlideModule"/>-->
+
+        <uses-library
+            android:name="org.apache.http.legacy"
+            android:required="false" />
+
+        <activity android:name=".ui.profile.KycStatusActivity" android:exported="false"
+            android:theme="@style/AppThemeMain" />
+        <activity android:name=".ui.wallet.SeedRewardsActivity" android:exported="false"
+            android:screenOrientation="portrait" android:theme="@style/AppThemeMain" />
+        <activity android:name=".ui.wallet.SeedShopActivity" android:exported="false"
+            android:screenOrientation="portrait" android:theme="@style/AppThemeMain" />
+        <activity android:name=".ui.demo.AdminDashboardActivity" android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain" />
+        <activity android:name=".ui.demo.AdminActivity" android:exported="false"
+            android:theme="@style/AppThemeMain" />
+        <activity android:name=".ui.demo.EditProfileActivity" android:exported="false"
+            android:theme="@style/AppThemeMain" />
+        <activity
+            android:name=".ui.home.notification.NotificationDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+
+        <activity
+            android:name="com.zhihu.matisse.ui.MatisseActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="com.zhihu.matisse.internal.ui.AlbumPreviewActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.give_a_gift.SuccessfulGiftGivingActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.give_a_gift.GiftRecipientInfoActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.give_a_gift.GiftOccasionListActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.give_a_gift.MyGiftsActivity"
+            android:exported="false"
+            android:theme="@style/AppThemeMain" />
+        <activity
+            android:name=".ui.give_a_gift.OpenTheGiftPackActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.give_a_gift.OpenGiftActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.MyForestActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.DigitalCertificateListActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.bank.AddBankAccountActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.bank.BankLinkActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.InvestmentHistoryActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.CollaboratorsActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.AccumulationDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.ask_questions.AskQuestionDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.give_a_gift.GiftTreeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.spread.SpreadPartnerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.spread.SpreadAllActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.login.PolicyTermsActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.qrcode.ScanQrCodeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.ContractActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.ContactActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.ChangePassActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.profile.AccountInformationActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.wallet.WithdrawMoneyActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.wallet.TransactionHistoryAllActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.DigitalCertificateActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.PaymentActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.InvestDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.NumberOfTreeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.SelectTreeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.SelectProjectActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.tree.tree_details.PackageDetailsActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.news.NewsDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.news.NewsActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.project.ProjectDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.project.ProjectActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.TreeDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.profit.ProfitActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.spread.SpreadActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.ask_questions.AskQuestionsActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.home.notification.NotificationActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.login.PersonRegisteredActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.login.CreatePasswordActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.login.ForgotPassActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.login.PersonUpdateInfoActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.login.OTPActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.login.LoginActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeLogin"
+            android:windowSoftInputMode="stateHidden|adjustPan"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.main.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeMain"
+            android:windowSoftInputMode="stateHidden|adjustPan"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name=".ui.splash.SplashActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeOnboarding"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            tools:ignore="LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+
+
+
+
+
+
+<provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths_public" />
+        </provider>
+
+        <!--        <provider-->
+        <!--            android:name="androidx.core.content.FileProvider"-->
+        <!--            android:authorities="${applicationId}.provider"-->
+        <!--            android:exported="false"-->
+        <!--            android:grantUriPermissions="true">-->
+        <!--            <meta-data-->
+        <!--                android:name="android.support.FILE_PROVIDER_PATHS"-->
+        <!--                android:resource="@xml/provider_paths" />-->
+        <!--        </provider>-->
+
+        <!--        <provider-->
+        <!--            android:name="com.google.firebase.provider.FirebaseInitProvider"-->
+        <!--            android:authorities="${applicationId}.firebaseinitprovider"-->
+        <!--            android:exported="false"-->
+        <!--            tools:node="replace"/>-->
+
+
+    </application>
+
+</manifest>

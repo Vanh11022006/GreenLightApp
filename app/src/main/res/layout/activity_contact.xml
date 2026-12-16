@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.profile.ContactActivity">
+
+    <include layout="@layout/view_top_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/sf_pro_display_bold"
+                android:text="Công ty cổ phần hành trình xanh Greenlight Việt Nam"
+                android:textAllCaps="true"
+                android:textColor="@color/textBlack"
+                android:textSize="16sp" />
+
+            <carbon.widget.ImageView
+                android:id="@+id/image"
+                android:layout_width="match_parent"
+                android:layout_height="162dp"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/image_contact_green_light"
+                app:carbon_cornerRadius="16dp" />
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="12dp"
+                android:text="Giấy phép đăng ký kinh doanh số: 0110106915 do sở kế hoạch và tài trợ thành phố Hà Nội cấp ngày 22/12/2022"
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvAddress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:drawableStart="@drawable/ic_contact_location"
+                android:drawablePadding="8dp"
+                android:text="Địa chỉ: lô Biệt thự D01-L12 An Vượng Villa, khu A, Khu đô thị mới Dương Nội Hà Nội Hanoi City, 100000, Việt Nam"
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="12dp"
+                android:drawableStart="@drawable/ic_contact_time"
+                android:drawablePadding="8dp"
+                android:text="Giờ làm việc: 09:00 - 21:00 từ Thứ 2 - Thứ 7"
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_contact_time"
+                    android:drawablePadding="8dp"
+                    android:text="Hotline:"
+                    android:textColor="@color/textGreyDark"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnPhone1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:drawablePadding="8dp"
+                    android:text="1900 638393"
+                    android:textColor="@color/textBlue"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:id="@+id/viewPhone2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="2dp"
+                        android:text="-"
+                        android:textColor="@color/textGreyDark"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/btnPhone2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="8dp"
+                        android:text="0989 773 747"
+                        android:textColor="@color/textBlue"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvEmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="12dp"
+                android:drawableStart="@drawable/ic_contact_email"
+                android:drawablePadding="8dp"
+                android:text="Email: info@igreenlight.vn"
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_contact_time"
+                    android:drawablePadding="8dp"
+                    android:text="Website:"
+                    android:textColor="@color/textGreyDark"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnWebsite"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:drawablePadding="8dp"
+                    android:text="http://igreenlight.vn/"
+                    android:textColor="@color/textBlue"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

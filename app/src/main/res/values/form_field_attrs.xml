@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FormField">
+        <attr name="fieldType" format="string" />
+        <attr name="errorText" format="string" />
+        <attr name="errorTextColor" format="color" />
+        <attr name="drawableIconPassVisible" format="reference" />
+        <attr name="drawableIconPassInvisible" format="reference" />
+    </declare-styleable>
+</resources>

@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/greenlight
+    username: greenlight
+    password: ${GREENLIGHT_DB_PASSWORD:}
+  jackson:
+    default-property-inclusion: non_null
+greenlight:
+  demo:
+    enabled: false
