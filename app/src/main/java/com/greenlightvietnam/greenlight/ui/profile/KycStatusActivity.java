@@ -9,7 +9,11 @@ public final class KycStatusActivity extends DemoFormActivity {
     private static final String TITLE = "Xác minh tài khoản";
 
     @Override
-    public void onCreate() {
+    public void onCreate() {}
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadStatus();
     }
 

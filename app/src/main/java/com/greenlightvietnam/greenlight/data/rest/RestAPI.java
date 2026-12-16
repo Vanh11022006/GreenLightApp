@@ -347,6 +347,10 @@ public final class RestAPI {
             return http.request(post("mobile/user/kyc").header("token", token).body(json), ResponseBase.class);
         }
 
+        public Single<ResponseBase> submitKyc(String token, Object json) {
+            return http.request(post("mobile/user/kyc/application").header("token", token).body(json), ResponseBase.class);
+        }
+
         public Single<ResponseBase> changePassword(String token, Object json) {
             return http.request(post("mobile/account/change_password")
                     .header("token", token)
@@ -356,6 +360,11 @@ public final class RestAPI {
 
         public Single<InfoKYCModel> getKYC(String token) {
             return http.request(get("mobile/user/kyc").header("token", token), InfoKYCModel.class);
+        }
+
+        public Single<InfoKYCModel> getKycDetails(String token, boolean images) {
+            return http.request(get("mobile/user/kyc").header("token", token)
+                    .query("details", true).query("images", images), InfoKYCModel.class);
         }
 
         public Single<ResponseBase> requestKyc(String token) {

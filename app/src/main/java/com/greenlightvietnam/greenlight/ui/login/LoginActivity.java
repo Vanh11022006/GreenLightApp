@@ -8,6 +8,7 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.core.text.HtmlCompat;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.model.base.ProfileUserModel;
@@ -27,9 +28,34 @@ import com.greenlightvietnam.greenlight.utils.ext.Keyboard;
 
 public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
     private static final String POLICY_ID = "64dc8d20e2d69d8201af4c3a";
+    private static final String PREFILLED_ACCOUNT = "prefilled_account";
 
     public LoginActivity() {
         super(ActivityLoginBinding::inflate);
+    }
+
+    public static void afterPasswordChange(Activity activity) {
+        var user = AppLayerManager.getInstance().profileUser.user;
+        String account = user == null ? "" : value(user.phone_number).trim();
+        if (account.isEmpty() && user != null) {
+            String id = value(user.id).trim();
+            if (id.matches("[0-9]{10}")) account = id;
+        }
+        if (account.isEmpty()) {
+            account = SharePreferencesManager.getInstance().getValue(SPKeyEnum.ACCOUNT, "");
+        }
+        Toast.makeText(activity, "Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.",
+                Toast.LENGTH_LONG).show();
+        openAfterEndingSession(activity, account);
+    }
+
+    static void openAfterEndingSession(Activity activity, String account) {
+        SharePreferencesManager.getInstance().clearLoginSession();
+        AppLayerManager.getInstance().profileUser = new ProfileUserModel();
+        Intent login = new Intent(activity, LoginActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(PREFILLED_ACCOUNT, account);
+        activity.startActivity(login);
     }
 
     @Override
@@ -43,7 +69,9 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         binding.tvRegister.setText(HtmlCompat.fromHtml(
                 "<font color=#64748B>Bạn chưa có tài khoản? </font><font color=#3DAB25><b>Đăng ký</b></font>",
                 HtmlCompat.FROM_HTML_MODE_LEGACY));
-        binding.edtAccount.setTextEdt(SharePreferencesManager.getInstance().getValue(SPKeyEnum.ACCOUNT, ""));
+        String account = getIntent().getStringExtra(PREFILLED_ACCOUNT);
+        binding.edtAccount.setTextEdt(account == null
+                ? SharePreferencesManager.getInstance().getValue(SPKeyEnum.ACCOUNT, "") : account);
         watchInput(binding.edtAccount.getEditText(), binding.viewInputPhone);
         watchInput(binding.edtPass.getEditText(), binding.viewInputPass);
 
@@ -86,7 +114,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
                         repository.onLoginAccount(firebaseToken, account, password), this,
                         LoadingType.SHOW_SHADOW, observer -> {
                             observer.onNext(profile -> {
-                                openHome(profile);
+                                openHome(profile, account);
                             });
                             observer.onError((message, code, type) -> {
                                 showLoginError(code, message);
@@ -94,11 +122,11 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
                         }));
     }
 
-    private void openHome(ProfileUserModel profile) {
+    private void openHome(ProfileUserModel profile, String account) {
         SharePreferencesManager preferences = SharePreferencesManager.getInstance();
         preferences.setValue(SPKeyEnum.TOKEN, profile.access_token);
         preferences.setValue(SPKeyEnum.REFRESH_TOKEN, profile.refresh_token);
-        preferences.setValue(SPKeyEnum.ACCOUNT, profile.user.email);
+        preferences.setValue(SPKeyEnum.ACCOUNT, account);
         AppLayerManager.getInstance().profileUser = profile;
         open(MainActivity.class);
         Keyboard.hideSoftKeyboard(this);

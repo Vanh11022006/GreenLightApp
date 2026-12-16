@@ -97,8 +97,26 @@ class MobileApi {
     }
 
     @GetMapping("/mobile/user/kyc")
-    Map<String, Object> profile(@RequestHeader(value = "token", required = false) String token) {
-        return ok("info", accounts.user(token).mobile());
+    Map<String, Object> profile(@RequestHeader(value = "token", required = false) String token,
+                                @RequestParam(defaultValue = "false") boolean details,
+                                @RequestParam(defaultValue = "false") boolean images) {
+        var owner = accounts.user(token);
+        return ok("info", details ? accounts.kycDetails(owner, images) : owner.mobile());
+    }
+
+    @PostMapping("/mobile/user/kyc/application")
+    Map<String, Object> submitKyc(@RequestHeader(value = "token", required = false) String token,
+                                  @RequestBody JsonNode body) {
+        int sex = switch (s(body, "sex")) {
+            case "0" -> 0;
+            case "1" -> 1;
+            default -> -1;
+        };
+        accounts.submitKyc(token, new Accounts.KycApplication(s(body, "name"), s(body, "email"),
+                s(body, "address"), s(body, "citizen_id"), s(body, "dateOfBird"), s(body, "issueBy"),
+                sex, s(body, "citizenCard_front_url_original"),
+                s(body, "citizenCard_back_url_origina")));
+        return ok();
     }
 
     @PostMapping("/mobile/user/kyc")

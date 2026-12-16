@@ -169,7 +169,7 @@ public final class PersonUpdateInfoActivity extends BaseActivity<ActivityPersonU
                         SharePreferencesManager preferences = SharePreferencesManager.getInstance();
                         preferences.setValue(SPKeyEnum.TOKEN, response.access_token);
                         preferences.setValue(SPKeyEnum.REFRESH_TOKEN, response.refresh_token);
-                        preferences.setValue(SPKeyEnum.ACCOUNT, response.user.email);
+                        preferences.setValue(SPKeyEnum.ACCOUNT, response.user.phone_number);
                         AppLayerManager.getInstance().profileUser = response;
                         startActivity(new Intent(this, MainActivity.class));
                         finish();

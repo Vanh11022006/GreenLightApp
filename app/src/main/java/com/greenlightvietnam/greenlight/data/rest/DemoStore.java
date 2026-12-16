@@ -82,6 +82,7 @@ public final class DemoStore {
         public final String businessName;
         public final String taxCode;
         public Integer kycStatus;
+        public com.greenlightvietnam.greenlight.data.model.request.KYCRequsetModel kycApplication;
 
         public Account(
                 String phone, String name, String password, String email, String address, String role,
@@ -523,10 +524,21 @@ public final class DemoStore {
         }
     }
 
+    public static synchronized void submitKyc(String token,
+            com.greenlightvietnam.greenlight.data.model.request.KYCRequsetModel form) {
+        Account entry = requireAccount(token);
+        check("user".equals(entry.role) && !Integer.valueOf(1).equals(entry.kycStatus),
+                "Hồ sơ KYC đã được xác minh hoặc tài khoản không hợp lệ.");
+        entry.kycApplication = form;
+        entry.kycStatus = 0;
+        save();
+    }
+
     public static synchronized List<AdminKycRequests.Request> pendingKyc(String token) {
         requireAdmin(token);
         return state.accounts.stream().filter(item -> "user".equals(item.role) && Integer.valueOf(0).equals(item.kycStatus))
-                .map(item -> new AdminKycRequests.Request(item.phone, item.name)).collect(Collectors.toList());
+                .map(item -> new AdminKycRequests.Request(item.phone,
+                        item.kycApplication == null ? item.name : item.kycApplication.name)).collect(Collectors.toList());
     }
 
     public static synchronized void approveKyc(String token, String phone) {
@@ -535,6 +547,12 @@ public final class DemoStore {
                 "Không tìm thấy tài khoản.");
         check(Integer.valueOf(0).equals(entry.kycStatus) || Integer.valueOf(1).equals(entry.kycStatus),
                 "Tài khoản chưa gửi yêu cầu xác minh KYC.");
+        if (Integer.valueOf(1).equals(entry.kycStatus)) return;
+        if (entry.kycApplication != null) {
+            entry.name = entry.kycApplication.name;
+            entry.email = entry.kycApplication.email;
+            entry.address = entry.kycApplication.address;
+        }
         entry.kycStatus = 1;
         save();
     }

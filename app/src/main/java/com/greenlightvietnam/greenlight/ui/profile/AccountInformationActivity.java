@@ -1,8 +1,20 @@
 package com.greenlightvietnam.greenlight.ui.profile;
 
+import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.ImageDecoder;
 import android.net.Uri;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
+import android.widget.ImageView;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.FileProvider;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.greenlightvietnam.greenlight.data.model.base.ProfileUserModel;
 import com.greenlightvietnam.greenlight.data.model.request.KYCRequsetModel;
 import com.greenlightvietnam.greenlight.data.model.request.UpdateAvatarRequestModel;
@@ -14,12 +26,19 @@ import com.greenlightvietnam.greenlight.ui.base.dialog.AppDialogs;
 import com.greenlightvietnam.greenlight.ui.base.dialog.DialogNotificationType;
 import com.greenlightvietnam.greenlight.utils.constant.Defaults;
 import com.greenlightvietnam.greenlight.utils.ext.ActivityActions;
+import com.greenlightvietnam.greenlight.utils.ext.AppPermissions;
 import com.greenlightvietnam.greenlight.ui.base.FormField;
-import com.greenlightvietnam.greenlight.utils.ext.DisplayFormats;
 import com.greenlightvietnam.greenlight.utils.ext.Keyboard;
 import com.greenlightvietnam.greenlight.utils.ext.ImageExt;
 import com.zhihu.matisse.Matisse;
 import com.zhihu.matisse.MimeType;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -32,6 +51,8 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     private boolean editable;
     private String frontUrl = "";
     private String backUrl = "";
+    private final CompositeDisposable photos = new CompositeDisposable();
+    private File pendingCamera;
 
     public AccountInformationActivity() {
         super(ActivityAccountInformationBinding::inflate);
@@ -40,9 +61,14 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     @Override
     public void onCreate() {
         initViewTopBar("Thông tin tài khoản");
+        if (savedInstanceState != null) {
+            String capture = savedInstanceState.getString("kyc_camera_file");
+            if (capture != null) pendingCamera = new File(cameraDirectory(), capture);
+        }
         editable = getIntent().getBooleanExtra("isEditInfo", false);
         binding.viewTax.setVisibility(View.GONE);
         binding.viewCompany.setVisibility(View.GONE);
+        disable(binding.edtPhone);
         if (editable) configureEditor();
         else {
             binding.btnFrontIdentity.setVisibility(View.GONE);
@@ -56,17 +82,59 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     }
 
     private void configureEditor() {
-        showFront(null, "");
-        showBack(null, "");
-        binding.btnCloseFrontIdentity.setOnClickListener(view -> showFront(null, ""));
-        binding.btnCloseBackIdentity.setOnClickListener(view -> showBack(null, ""));
+        showFront("");
+        showBack("");
+        binding.btnCloseFrontIdentity.setOnClickListener(view -> showFront(""));
+        binding.btnCloseBackIdentity.setOnClickListener(view -> showBack(""));
         binding.btnFrontIdentity.setOnClickListener(view -> chooseImage(Defaults.RESULT_IMAGE_CITIZEN_FRONT));
         binding.btnBackIdentity.setOnClickListener(view -> chooseImage(Defaults.RESULT_IMAGE_CITIZEN_BACK));
         binding.btnSave.setOnClickListener(view -> saveKyc());
     }
 
     private void chooseImage(int request) {
-        ActivityActions.onGetFile(this, MimeType.ofImage(), 1, request);
+        if (request == Defaults.RESULT_IMAGE_AVATAR) {
+            ActivityActions.onGetFile(this, MimeType.ofImage(), 1, request);
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle("Ảnh giấy tờ")
+                .setItems(new String[]{"Chọn ảnh", "Chụp ảnh"}, (dialog, option) -> {
+                    if (option == 0) {
+                        try {
+                            startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT)
+                                    .setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), request);
+                        } catch (ActivityNotFoundException error) {
+                            invalid("Thiết bị chưa có ứng dụng chọn ảnh.");
+                        }
+                    } else {
+                        AppPermissions.runWhenGranted(this, () -> takePhoto(request), Manifest.permission.CAMERA);
+                    }
+                }).show();
+    }
+
+    private File cameraDirectory() {
+        return new File(getCacheDir(), "kyc-camera");
+    }
+
+    private void takePhoto(int request) {
+        File directory = cameraDirectory();
+        try {
+            if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Không tạo được thư mục ảnh.");
+            pendingCamera = File.createTempFile("capture-", ".jpg", directory);
+            Uri output = FileProvider.getUriForFile(this, getPackageName() + ".provider", pendingCamera);
+            startActivityForResult(new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                    .putExtra(MediaStore.EXTRA_OUTPUT, output)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION), request);
+        } catch (IOException | RuntimeException error) {
+            if (pendingCamera != null) pendingCamera.delete();
+            pendingCamera = null;
+            invalid("Không mở được camera.");
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        if (pendingCamera != null) state.putString("kyc_camera_file", pendingCamera.getName());
+        super.onSaveInstanceState(state);
     }
 
     private void saveKyc() {
@@ -74,9 +142,9 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
         KYCRequsetModel model = new KYCRequsetModel(text(binding.edtAddress), backUrl, frontUrl,
                 text(binding.edtIdentity), text(binding.edtDateOfBirth), text(binding.edtEmail),
                 text(binding.edtAddressOfIdentity), text(binding.edtName), text(binding.edtPhone), sex);
-        subscribeUntilDestroy(repository.onUpdateKyc(model), this, LoadingType.SHOW_SHADOW, observer -> {
+        subscribeUntilDestroy(repository.submitKyc(model), this, LoadingType.SHOW_SHADOW, observer -> {
             observer.onNext(response -> {
-                AppDialogs.onDialogNotification(this, response.msg, DialogNotificationType.SUCCESS, this::finish);
+                AppDialogs.onDialogNotification(this, "Đã gửi hồ sơ xác minh.", DialogNotificationType.SUCCESS, this::finish);
             });
         });
     }
@@ -84,21 +152,34 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (result != RESULT_OK || data == null || (request != Defaults.RESULT_IMAGE_CITIZEN_FRONT
-                && request != Defaults.RESULT_IMAGE_CITIZEN_BACK && request != Defaults.RESULT_IMAGE_AVATAR)) return;
+        if (request == Defaults.RESULT_IMAGE_CITIZEN_FRONT || request == Defaults.RESULT_IMAGE_CITIZEN_BACK) {
+            File capture = pendingCamera;
+            pendingCamera = null;
+            if (result != RESULT_OK) {
+                if (capture != null) capture.delete();
+                return;
+            }
+            Uri uri = capture != null ? Uri.fromFile(capture) : data == null ? null : data.getData();
+            if (uri == null) return;
+            photos.add(Single.fromCallable(() -> {
+                        try {
+                            return encodePhoto(uri);
+                        } finally {
+                            if (capture != null) capture.delete();
+                        }
+                    }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(photo -> {
+                        if (request == Defaults.RESULT_IMAGE_CITIZEN_FRONT) showFront(photo);
+                        else showBack(photo);
+                    }, error -> invalid("Không đọc được ảnh giấy tờ hoặc ảnh quá lớn.")));
+            return;
+        }
+        if (request != Defaults.RESULT_IMAGE_AVATAR || result != RESULT_OK || data == null) return;
         List<Uri> selected = Matisse.obtainResult(data);
         if (selected == null || selected.isEmpty() || selected.get(0) == null) return;
         Uri uri = selected.get(0);
         repository.onUploadFile(this, uri, false, upload -> {
             switch (request) {
-                case Defaults.RESULT_IMAGE_CITIZEN_FRONT -> {
-                    showFront(uri, upload.fileStoreURL);
-                    AppDialogs.onDismissDialogLoadingNow();
-                }
-                case Defaults.RESULT_IMAGE_CITIZEN_BACK -> {
-                    showBack(uri, upload.fileStoreURL);
-                    AppDialogs.onDismissDialogLoadingNow();
-                }
                 case Defaults.RESULT_IMAGE_AVATAR -> {
                     ProfileUserModel.User user = AppLayerManager.getInstance().profileUser.user;
                     subscribeUntilDestroy(repository.onUpdateAvatar(new UpdateAvatarRequestModel(user.id,
@@ -115,18 +196,52 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
         });
     }
 
-    private void showFront(Uri uri, String url) {
-        frontUrl = url;
-        binding.btnFrontIdentity.setVisibility(uri == null ? View.VISIBLE : View.GONE);
-        binding.viewImageFrontIdentity.setVisibility(uri == null ? View.GONE : View.VISIBLE);
-        binding.imvFrontIdentity.setImageURI(uri);
+    private String encodePhoto(Uri uri) throws IOException {
+        ImageDecoder.Source input = "file".equals(uri.getScheme())
+                ? ImageDecoder.createSource(new File(uri.getPath()))
+                : ImageDecoder.createSource(getContentResolver(), uri);
+        Bitmap bitmap = ImageDecoder.decodeBitmap(input,
+                (decoder, info, source) -> {
+                    int width = info.getSize().getWidth();
+                    int height = info.getSize().getHeight();
+                    int longest = Math.max(width, height);
+                    if (longest > 1100) {
+                        decoder.setTargetSize(Math.max(1, width * 1100 / longest),
+                                Math.max(1, height * 1100 / longest));
+                    }
+                    decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                });
+        try {
+            ByteArrayOutputStream jpeg = new ByteArrayOutputStream();
+            for (int quality : new int[]{85, 65, 45}) {
+                jpeg.reset();
+                if (bitmap.compress(Bitmap.CompressFormat.JPEG, quality, jpeg) && jpeg.size() <= 330_000) {
+                    return "data:image/jpeg;base64," + Base64.encodeToString(jpeg.toByteArray(), Base64.NO_WRAP);
+                }
+            }
+            throw new IOException("Ảnh quá lớn.");
+        } finally {
+            bitmap.recycle();
+        }
     }
 
-    private void showBack(Uri uri, String url) {
+    private void showFront(String url) {
+        frontUrl = url;
+        showPhoto(url, binding.btnFrontIdentity, binding.viewImageFrontIdentity, binding.imvFrontIdentity);
+    }
+
+    private void showBack(String url) {
         backUrl = url;
-        binding.btnBackIdentity.setVisibility(uri == null ? View.VISIBLE : View.GONE);
-        binding.viewImageBackIdentity.setVisibility(uri == null ? View.GONE : View.VISIBLE);
-        binding.imvBackIdentity.setImageURI(uri);
+        showPhoto(url, binding.btnBackIdentity, binding.viewImageBackIdentity, binding.imvBackIdentity);
+    }
+
+    private void showPhoto(String url, View choose, View preview, ImageView image) {
+        boolean present = !url.isEmpty();
+        choose.setVisibility(!present && editable ? View.VISIBLE : View.GONE);
+        preview.setVisibility(present ? View.VISIBLE : View.GONE);
+        var glide = Glide.with(image);
+        if (present) glide.load(url).diskCacheStrategy(DiskCacheStrategy.NONE).skipMemoryCache(true).into(image);
+        else glide.clear(image);
     }
 
     private boolean validateInput() {
@@ -147,6 +262,16 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
             return false;
         }
         if (sex == -1) return invalid("Vui lòng chọn giới tính");
+        if (!text(binding.edtIdentity).matches("[0-9]{9}|[0-9]{12}")) return invalid("Số CCCD/CMND không hợp lệ.");
+        try {
+            var format = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                    .withResolverStyle(java.time.format.ResolverStyle.STRICT);
+            if (java.time.LocalDate.parse(text(binding.edtDateOfBirth), format).isAfter(java.time.LocalDate.now())) {
+                return invalid("Ngày sinh không hợp lệ.");
+            }
+        } catch (java.time.format.DateTimeParseException error) {
+            return invalid("Ngày sinh phải theo định dạng dd/MM/yyyy.");
+        }
         if (frontUrl.isEmpty()) return invalid("Vui lòng cập nhật ảnh mặt trước CCCD/ CMND");
         if (backUrl.isEmpty()) return invalid("Vui lòng cập nhật ảnh mặt sau CCCD/ CMND");
         return true;
@@ -163,10 +288,11 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     }
 
     private void loadInfo() {
-        subscribeUntilDestroy(repository.onGetKYC(), this, LoadingType.SHOW_SHADOW, observer -> {
+        subscribeUntilDestroy(repository.getKycDetails(true), this, LoadingType.SHOW_SHADOW, observer -> {
             observer.onNext(result -> {
                 ProfileUserModel.User profile = AppLayerManager.getInstance().profileUser.user;
-                applyUser(result.info.status >= 0 ? result.info : profile, profile.avatar);
+                if (result.info.status == 1) editable = false;
+                applyUser(result.info, profile.avatar);
                 if (result.info.status == 1 || !editable) {
                     binding.viewBtn.setVisibility(View.INVISIBLE);
                     disableFields();
@@ -183,28 +309,15 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
         binding.edtAddress.setTextEdt(user.address);
         binding.edtIdentity.setTextEdt(user.cccd);
         binding.edtAddressOfIdentity.setTextEdt(user.issueBy);
-        if (hasText(user.birthday)) {
-            binding.edtDateOfBirth.setTextEdt(DisplayFormats.convertDate(user.birthday,
-                    DisplayFormats.DATE_FORMAT_TIME_ZONE, DisplayFormats.DATE_FORMAT));
-        }
-        if (hasText(user.citizenCard_back_url_preview)) {
-            backUrl = user.citizenCard_back_url_origina;
-            binding.btnBackIdentity.setVisibility(View.GONE);
-            binding.viewImageBackIdentity.setVisibility(View.VISIBLE);
-            ImageExt.setImage(this, binding.imvBackIdentity, user.citizenCard_back_url_preview, 0);
-        } else showBack(null, "");
-        if (hasText(user.citizenCard_front_url_preview)) {
-            frontUrl = user.citizenCard_front_url_original;
-            binding.btnFrontIdentity.setVisibility(View.GONE);
-            binding.viewImageFrontIdentity.setVisibility(View.VISIBLE);
-            ImageExt.setImage(this, binding.imvFrontIdentity, user.citizenCard_front_url_preview, 0);
-        } else showFront(null, "");
+        binding.edtDateOfBirth.setTextEdt(user.birthday);
+        showBack(hasText(user.citizenCard_back_url_origina) ? user.citizenCard_back_url_origina : "");
+        showFront(hasText(user.citizenCard_front_url_original) ? user.citizenCard_front_url_original : "");
         ImageExt.setImage(this, binding.imvAvatar, hasText(user.avatar) ? user.avatar : defaultAvatar, 0);
-        sex = user.sex;
+        sex = user.has_kyc_application ? user.sex : -1;
         String[] choices = {"Nam", "Nữ"};
         var spinner = binding.spinnerSex;
         if (sex >= 0 && sex < choices.length) spinner.setText(choices[sex]);
-        spinner.setOnClickListener(view -> {
+        if (editable) spinner.setOnClickListener(view -> {
             android.widget.PopupMenu menu = new android.widget.PopupMenu(this, spinner);
             for (int i = 0; i < choices.length; i++) menu.getMenu().add(0, i, i, choices[i]);
             menu.setOnMenuItemClickListener(item -> {
@@ -219,6 +332,9 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     private void disableFields() {
         binding.btnCloseFrontIdentity.setVisibility(View.GONE);
         binding.btnCloseBackIdentity.setVisibility(View.GONE);
+        binding.btnFrontIdentity.setVisibility(View.GONE);
+        binding.btnBackIdentity.setVisibility(View.GONE);
+        binding.spinnerSex.setOnClickListener(null);
         for (FormField input : new FormField[]{binding.edtName, binding.edtPhone, binding.edtCompanyName,
                 binding.edtTaxCode, binding.edtDateOfBirth, binding.edtEmail, binding.edtAddress,
                 binding.edtIdentity, binding.edtAddressOfIdentity}) {
@@ -244,6 +360,7 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
 
     @Override
     public void onDestroy() {
+        photos.dispose();
         EventBus.getDefault().unregister(this);
         super.onDestroy();
     }

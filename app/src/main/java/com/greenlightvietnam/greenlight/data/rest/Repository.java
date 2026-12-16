@@ -385,8 +385,12 @@ public class Repository {
         return restAPI.forest(token());
     }
 
-    public Single<ResponseBase> onUpdateKyc(KYCRequsetModel kycRequsetModel) {
-        return restAPI.updateKyc(token(), kycRequsetModel);
+    public Single<ResponseBase> updateProfile(String name, String email, String address) {
+        return restAPI.updateKyc(token(), java.util.Map.of("name", name, "email", email, "address", address));
+    }
+
+    public Single<ResponseBase> submitKyc(KYCRequsetModel form) {
+        return restAPI.submitKyc(token(), form);
     }
 
     public Single<ResponseBase> onChangePassword(ChangePassRequestModel changePassRequestModel) {
@@ -395,6 +399,10 @@ public class Repository {
 
     public Single<InfoKYCModel> onGetKYC() {
         return restAPI.getKYC(token());
+    }
+
+    public Single<InfoKYCModel> getKycDetails(boolean images) {
+        return restAPI.getKycDetails(token(), images);
     }
 
     public Single<ResponseBase> onRequestKyc() {

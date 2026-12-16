@@ -15,6 +15,7 @@
   limitations under the License.
   -->
 <paths>
+    <cache-path name="kyc_camera" path="kyc-camera/" />
     <external-path
         name="my_images"
         path="Pictures"/>

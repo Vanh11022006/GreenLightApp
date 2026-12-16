@@ -79,10 +79,29 @@ final class MockApi {
             }
             case "mobile/user/kyc" -> {
                 if ("GET".equals(input.request.method())) {
-                    yield fields("info", user(require(DemoStore.account(token), "Vui lòng đăng nhập lại.")));
+                    var owner = require(DemoStore.account(token), "Vui lòng đăng nhập lại.");
+                    Map<String, Object> info = user(owner);
+                    var form = owner.kycApplication;
+                    boolean includeImages = "true".equals(input.query("images"));
+                    if ("true".equals(input.query("details")) && form != null
+                            && (includeImages || Integer.valueOf(1).equals(owner.kycStatus))) {
+                        info.putAll(fields("has_kyc_application", true, "name", form.name, "email", form.email,
+                                "address", form.address, "cccd", form.citizen_id, "birthday", form.dateOfBird,
+                                "issueBy", form.issueBy, "sex", form.sex));
+                        if (includeImages) {
+                            info.put("citizenCard_front_url_original", form.citizenCard_front_url_original);
+                            info.put("citizenCard_back_url_origina", form.citizenCard_back_url_origina);
+                        }
+                    }
+                    yield fields("info", info);
                 }
                 DemoStore.updateProfile(token, input.value("name"), input.value("email"), input.value("address"));
                 yield success("Đã cập nhật thông tin.");
+            }
+            case "mobile/user/kyc/application" -> {
+                DemoStore.submitKyc(token, gson.fromJson(input.arguments,
+                        com.greenlightvietnam.greenlight.data.model.request.KYCRequsetModel.class));
+                yield success("Đã gửi hồ sơ xác minh.");
             }
             case "mobile/user/kyc/request" -> {
                 DemoStore.requestKyc(token);

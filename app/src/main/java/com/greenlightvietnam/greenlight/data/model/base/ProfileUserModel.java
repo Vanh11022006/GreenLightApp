@@ -24,7 +24,8 @@ public final class ProfileUserModel extends ResponseBase {
         public String citizenCard_front_url_original = "";
         public String citizenCard_front_url_preview = "";
         public String citizenCard_back_url_preview = "";
-        public int sex = 0;
+        public int sex = -1;
+        public boolean has_kyc_application;
         public int status = -1;
         public String user_id = "";
         public String issueBy = "";

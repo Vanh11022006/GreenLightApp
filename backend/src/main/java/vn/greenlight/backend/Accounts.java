@@ -4,7 +4,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Base64;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +25,10 @@ import static vn.greenlight.backend.ApiFailure.require;
 
 @Service
 class Accounts {
+    private static final String JPEG_PREFIX = "data:image/jpeg;base64,";
+    private static final DateTimeFormatter KYC_DATE =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+
     record User(String phone, String name, String email, String address, String role, int kycStatus) {
         Map<String, Object> mobile() {
             return Map.of("id", phone, "phone", phone, "phone_number", phone, "name", name,
@@ -172,22 +182,103 @@ class Accounts {
         db.sql("UPDATE account SET kyc_status=0 WHERE phone=? AND role='user' AND kyc_status=-1").param(phone).update();
     }
 
+    record KycApplication(String name, String email, String address, String citizenId, String birthday,
+                          String issueBy, int sex, String frontImage, String backImage) {}
+
+    @Transactional
+    void submitKyc(String token, KycApplication form) {
+        checkDemo();
+        User owner = user(token);
+        require(lockKycUser(owner.phone()) != 1, "Hồ sơ KYC đã được xác minh.");
+        require(!form.name().isBlank() && form.name().length() <= 120
+                        && !form.address().isBlank() && form.address().length() <= 500
+                        && form.email().length() <= 254 && form.email().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"),
+                "Họ tên, email hoặc địa chỉ không hợp lệ.");
+        require(form.citizenId().matches("[0-9]{9}|[0-9]{12}") && !form.issueBy().isBlank()
+                        && form.issueBy().length() <= 250 && (form.sex() == 0 || form.sex() == 1),
+                "Thông tin giấy tờ hoặc giới tính không hợp lệ.");
+        try {
+            require(!LocalDate.parse(form.birthday(), KYC_DATE).isAfter(LocalDate.now()), "Ngày sinh không hợp lệ.");
+        } catch (DateTimeParseException error) {
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, "Ngày sinh phải theo định dạng dd/MM/yyyy.");
+        }
+        require(validJpeg(form.frontImage()) && validJpeg(form.backImage()), "Ảnh giấy tờ không hợp lệ.");
+        db.sql("""
+                INSERT INTO kyc_application(phone,name,email,address,citizen_id,birthday,issue_by,sex,front_image,back_image)
+                VALUES (?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(phone) DO UPDATE SET name=excluded.name,email=excluded.email,address=excluded.address,
+                    citizen_id=excluded.citizen_id,birthday=excluded.birthday,issue_by=excluded.issue_by,sex=excluded.sex,
+                    front_image=excluded.front_image,back_image=excluded.back_image
+                """).param(owner.phone()).param(form.name()).param(form.email()).param(form.address())
+                .param(form.citizenId()).param(form.birthday()).param(form.issueBy()).param(form.sex())
+                .param(form.frontImage()).param(form.backImage()).update();
+        db.sql("UPDATE account SET kyc_status=0 WHERE phone=?").param(owner.phone()).update();
+    }
+
+    Map<String, Object> kycDetails(User owner, boolean includeImages) {
+        var result = new LinkedHashMap<>(owner.mobile());
+        result.put("sex", -1);
+        if (!includeImages && owner.kycStatus() != 1) return result;
+        db.sql("""
+                SELECT name,email,address,citizen_id,birthday,issue_by,sex,
+                    CASE WHEN ? THEN front_image ELSE '' END AS front_image,
+                    CASE WHEN ? THEN back_image ELSE '' END AS back_image
+                FROM kyc_application WHERE phone=?
+                """).param(includeImages).param(includeImages).param(owner.phone()).query(KycApplication.class).optional()
+                .ifPresent(form -> {
+                    result.put("has_kyc_application", true);
+                    result.put("name", form.name());
+                    result.put("email", form.email());
+                    result.put("address", form.address());
+                    result.put("cccd", form.citizenId());
+                    result.put("birthday", form.birthday());
+                    result.put("issueBy", form.issueBy());
+                    result.put("sex", form.sex());
+                    result.put("citizenCard_front_url_original", form.frontImage());
+                    result.put("citizenCard_back_url_origina", form.backImage());
+                });
+        return result;
+    }
+
+    private static boolean validJpeg(String value) {
+        if (!value.startsWith(JPEG_PREFIX) || value.length() > 450_000) return false;
+        try {
+            byte[] image = Base64.getDecoder().decode(value.substring(JPEG_PREFIX.length()));
+            return image.length >= 4 && image[0] == (byte) 0xff && image[1] == (byte) 0xd8
+                    && image[image.length - 2] == (byte) 0xff && image[image.length - 1] == (byte) 0xd9;
+        } catch (IllegalArgumentException error) {
+            return false;
+        }
+    }
+
     record KycRequest(String phone, String name) {}
 
     List<KycRequest> pendingKyc() {
-        return db.sql("SELECT phone,name FROM account WHERE role='user' AND kyc_status=0 ORDER BY phone")
+        return db.sql("""
+                SELECT a.phone,coalesce(k.name,a.name) AS name FROM account a
+                LEFT JOIN kyc_application k ON a.phone=k.phone
+                WHERE a.role='user' AND a.kyc_status=0 ORDER BY a.phone
+                """)
                 .query(KycRequest.class).list();
     }
 
     @Transactional
     void approveKyc(String phone) {
         checkDemo();
-        var state = db.sql("SELECT kyc_status FROM account WHERE phone=? AND role='user' FOR UPDATE")
-                .param(phone).query(Integer.class).optional().orElseThrow(() -> ApiFailure.missing("Không tìm thấy tài khoản."));
+        int state = lockKycUser(phone);
         if (state == 1) return;
         require(state == 0, "Tài khoản chưa gửi yêu cầu xác minh KYC.");
+        db.sql("""
+                UPDATE account a SET name=k.name,email=k.email,address=k.address
+                FROM kyc_application k WHERE a.phone=k.phone AND a.phone=?
+                """).param(phone).update();
         db.sql("UPDATE account SET kyc_status=1 WHERE phone=?").param(phone).update();
         rewards.creditEligible(phone);
+    }
+
+    private int lockKycUser(String phone) {
+        return db.sql("SELECT kyc_status FROM account WHERE phone=? AND role='user' FOR UPDATE")
+                .param(phone).query(Integer.class).optional().orElseThrow(() -> ApiFailure.missing("Không tìm thấy tài khoản."));
     }
 
     void seed(String phone, String name, String email, String role) {

@@ -8,13 +8,14 @@ import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
 import com.greenlightvietnam.greenlight.data.rest.exception.LifecycleRequests;
 import com.greenlightvietnam.greenlight.databinding.ActivityChangePassBinding;
 import com.greenlightvietnam.greenlight.ui.base.BaseActivity;
-import com.greenlightvietnam.greenlight.ui.login.UpdateInfoSuccessDialog;
-import com.greenlightvietnam.greenlight.ui.login.login_enum.VerifyTypeEnum;
+import com.greenlightvietnam.greenlight.ui.login.LoginActivity;
 import com.greenlightvietnam.greenlight.utils.ext.TextInputListeners;
 import com.greenlightvietnam.greenlight.ui.base.FormField;
 import com.greenlightvietnam.greenlight.utils.ext.Keyboard;
 
 public final class ChangePassActivity extends BaseActivity<ActivityChangePassBinding> {
+    private boolean saving;
+
     public ChangePassActivity() {
         super(ActivityChangePassBinding::inflate);
     }
@@ -39,7 +40,7 @@ public final class ChangePassActivity extends BaseActivity<ActivityChangePassBin
 
     private void updateButton() {
         resetErrors();
-        boolean active = !value(binding.edtPass).isEmpty() && !value(binding.edtVerifyPass).isEmpty()
+        boolean active = !saving && !value(binding.edtPass).isEmpty() && !value(binding.edtVerifyPass).isEmpty()
                 && !value(binding.edtPassOld).isEmpty();
         binding.btnVerify.setEnabled(active);
         binding.btnVerify.setBackgroundResource(active ? R.color.colorPrimary : R.color.backgroundBtnDisable);
@@ -64,6 +65,7 @@ public final class ChangePassActivity extends BaseActivity<ActivityChangePassBin
     }
 
     private void save() {
+        if (saving) return;
         String password = value(binding.edtPass);
         String confirmation = value(binding.edtVerifyPass);
         if (password.isEmpty()) {
@@ -80,12 +82,14 @@ public final class ChangePassActivity extends BaseActivity<ActivityChangePassBin
             showError(binding.edtVerifyPass, binding.viewInputVerifyPass, binding.tvErrorVerifyPass, getString(error));
             return;
         }
+        saving = true;
+        updateButton();
         var request = repository.onChangePassword(new ChangePassRequestModel(oldPassword, password));
         LifecycleRequests.subscribeUntilDestroy(request, this, LoadingType.SHOW_SHADOW, observer -> {
-            observer.onNext(response -> {
-                new UpdateInfoSuccessDialog(VerifyTypeEnum.FORGOT_PASS, () -> {
-                    finish();
-                }).show(getSupportFragmentManager(), "UpdateInfoSuccessDialog");
+            observer.onNext(response -> LoginActivity.afterPasswordChange(this));
+            observer.onError((message, code, type) -> {
+                saving = false;
+                updateButton();
             });
         });
     }
