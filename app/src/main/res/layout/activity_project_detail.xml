@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.home.project.ProjectDetailActivity">
+
+
+    <!--    <io.github.florent37.shapeofview.shapes.ArcView-->
+    <!--        android:layout_width="match_parent"-->
+    <!--        android:layout_height="280dp"-->
+    <!--        app:layout_constraintEnd_toEndOf="parent"-->
+    <!--        app:layout_constraintStart_toStartOf="parent"-->
+    <!--        app:layout_constraintTop_toTopOf="parent"-->
+    <!--        app:shape_arc_height="20dp"-->
+    <!--        app:shape_arc_position="bottom">-->
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white">
+
+
+        <ImageView
+            android:id="@+id/imvTree"
+            android:layout_width="match_parent"
+            android:layout_height="330dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/image_tree_demo"
+            tools:ignore="MissingConstraints" />
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:background="@drawable/ic_bg_image_radius"
+            app:layout_constraintBottom_toBottomOf="@+id/imvTree" />
+
+<!--        <androidx.recyclerview.widget.RecyclerView-->
+<!--            android:id="@+id/rvImageSlide"-->
+<!--            android:layout_width="@dimen/_40sdp"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_marginEnd="21dp"-->
+<!--            app:dsv_orientation="vertical"-->
+<!--            app:layout_constraintBottom_toBottomOf="parent"-->
+<!--            app:layout_constraintEnd_toEndOf="parent"-->
+<!--            tools:ignore="MissingConstraints"-->
+<!--            tools:itemCount="3"-->
+<!--            tools:listitem="@layout/item_image_silde" />-->
+
+        <com.yarolegovich.discretescrollview.DiscreteScrollView
+            android:id="@+id/rvImageSlide"
+            android:layout_width="@dimen/_40sdp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="21dp"
+            app:dsv_orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:ignore="MissingConstraints"
+            tools:itemCount="3"
+            tools:listitem="@layout/item_image_silde" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="21dp"
+            android:layout_marginBottom="40dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <carbon.widget.ImageView
+                android:id="@+id/imageDetail1"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/image_tree_demo"
+                app:carbon_cornerRadius="8dp"
+                app:carbon_stroke="@color/white"
+                app:carbon_strokeWidth="1.5dp" />
+
+            <carbon.widget.ImageView
+                android:id="@+id/imageDetail2"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/image_tree_demo"
+                app:carbon_cornerRadius="8dp"
+                app:carbon_stroke="@color/white"
+                app:carbon_strokeWidth="1.5dp" />
+
+            <carbon.widget.ImageView
+                android:id="@+id/imageDetail3"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/image_tree_demo"
+                app:carbon_cornerRadius="8dp"
+                app:carbon_stroke="@color/white"
+                app:carbon_strokeWidth="1.5dp" />
+
+
+        </LinearLayout>
+
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:background="@drawable/shape_shadow2"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <carbon.widget.ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center"
+            android:layout_marginStart="14dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_back"
+            app:carbon_cornerRadius="25dp"
+            app:carbon_rippleColor="@color/transparentClick"
+            app:carbon_tint="@color/white"
+            app:layout_constraintBottom_toBottomOf="@+id/tvCategory"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/tvCategory" />
+
+        <TextView
+            android:id="@+id/tvCategory"
+            style="@style/TextTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="64dp"
+            android:layout_marginTop="40dp"
+            android:gravity="center"
+            android:maxLines="2"
+            android:text="Khu vực rừng trồng"
+            android:textColor="@color/white"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/btnBack"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/sf_pro_display_bold"
+            android:text="Dự án trồng cây Mega3P ở rừng Tây Bắc"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toTopOf="@+id/tvAndress"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/tvAndress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginBottom="75dp"
+            android:drawableStart="@drawable/ic_location_project"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/white"
+            android:text="Tây Bắc, Việt Nam"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!--    </io.github.florent37.shapeofview.shapes.ArcView>-->
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvRegistrationPaused"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="21dp"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:text="@string/project_registration_paused"
+                android:textColor="@color/textGreyDark"
+                android:visibility="gone" />
+
+            <carbon.widget.LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="21dp"
+                android:layout_marginTop="20dp"
+                app:carbon_cornerRadius="16dp"
+                app:carbon_stroke="@color/backgroundBtnDisable"
+                app:carbon_strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/sf_pro_display_medium"
+                        android:gravity="center"
+                        android:text="Diện tích"
+                        android:textColor="@color/textGreyDark"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvArea"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="@font/sf_pro_display_bold"
+                        android:gravity="center"
+                        android:text="1.200 ha"
+                        android:textColor="@color/colorPrimary"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/sf_pro_display_medium"
+                        android:gravity="center"
+                        android:text="Số cây\nđã trồng"
+                        android:textColor="@color/textGreyDark"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvTreeCount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="@font/sf_pro_display_bold"
+                        android:gravity="center"
+                        android:text="8 triệu"
+                        android:textColor="@color/colorPrimary"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/sf_pro_display_medium"
+                        android:gravity="center"
+                        android:text="Tỉ lệ lấp đầy"
+                        android:textColor="@color/textGreyDark"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvRatio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="@font/sf_pro_display_bold"
+                        android:gravity="center"
+                        android:text="70%"
+                        android:textColor="@color/colorPrimary"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+            </carbon.widget.LinearLayout>
+
+            <WebView
+                android:id="@+id/webViewContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="20dp"
+                android:textColor="@color/textGreyDark"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSaveProject"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:text="Lưu dự án"
+        android:textAllCaps="false"
+        android:enabled="false" />
+
+    <carbon.widget.TextView
+        android:id="@+id/btnRegisterInfo"
+        style="@style/TextBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="20dp"
+        android:background="@color/colorPrimary"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:enabled="false"
+        android:text="Đăng ký trồng cây" />
+
+</LinearLayout>

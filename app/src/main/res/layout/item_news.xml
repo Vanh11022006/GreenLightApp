@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="24dp"
+    android:layout_marginTop="20dp"
+    android:layout_marginBottom="10dp"
+    android:background="@color/white"
+    android:orientation="vertical"
+    tools:ignore="MissingDefaultResource">
+
+    <carbon.widget.ImageView
+        android:id="@+id/imvTree"
+        android:layout_width="match_parent"
+        android:layout_height="142dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/image_tree_demo"
+        app:carbon_cornerRadius="12dp" />
+
+    <TextView
+        android:id="@+id/tvNameTree"
+        style="@style/TextGreyDark"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:text="Cây Mega3P"
+        android:textColor="@color/textBlack" />
+
+    <TextView
+        android:id="@+id/tvDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="marquee"
+        android:maxLines="2"
+        android:text="Mega3P được nghiên cứu và lai giống khoa học, mang những đặc điểm gen quý báu."
+        android:textColor="@color/textGreyDark"
+        android:textSize="12sp" />
+
+    <carbon.widget.TextView
+        android:id="@+id/tvMoreNews"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fontFamily="@font/sf_pro_display_medium"
+        android:gravity="center"
+        android:paddingVertical="10dp"
+        android:text="Xem thêm"
+        android:textColor="@color/colorPrimary"
+        android:textSize="16sp"
+        app:carbon_cornerRadius="12dp"
+        app:carbon_stroke="@color/colorPrimary"
+        app:carbon_strokeWidth="1dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="20dp"
+        android:background="@color/backgroundBtnDisable" />
+</carbon.widget.LinearLayout>

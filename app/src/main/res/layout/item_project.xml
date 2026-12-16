@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <carbon.widget.LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="10dp"
+        android:background="@color/white"
+        android:orientation="vertical"
+        app:carbon_cornerRadius="16dp"
+        app:carbon_elevation="8dp"
+        app:carbon_elevationShadowColor="@color/shadow"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="MissingConstraints"
+        tools:layout_editor_absoluteX="10dp">
+
+        <carbon.widget.ImageView
+            android:id="@+id/imvTree"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/image_tree_demo"
+            app:carbon_cornerRadiusTopEnd="16dp"
+            app:carbon_cornerRadiusTopStart="16dp" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/sf_pro_display_semibold"
+            android:text="Dự án trồng cây Mega3P ở rừng Tây Bắc"
+            android:textColor="@color/textBlack"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvAndress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="4dp"
+            android:drawableStart="@drawable/ic_location_project"
+            android:drawablePadding="4dp"
+            android:text="Tây Bắc, Việt Nam"
+            android:textColor="@color/textHint"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvProjectStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/colorPrimary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvDescription"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="Dự án với quy mô lớn nhất được Greenlight thực hiện, trồng hơn 3000 cây Mega3P tại vùng núi Tây Bắc. Nơi có địa hình hiểm trở nhưugn cũng không thể cản bước được hành trình xanh."
+            android:textColor="@color/textGreyDark"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRemoveFavorite"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Bỏ lưu"
+            android:textAllCaps="false"
+            android:visibility="gone" />
+
+    </carbon.widget.LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

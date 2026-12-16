@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carbon.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <carbon.widget.ConstraintLayout
+        android:id="@+id/viewItem"
+        android:layout_width="match_parent"
+        android:layout_height="125dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/banner_home"
+        android:orientation="vertical"
+        app:carbon_cornerRadius="16dp"
+        app:carbon_elevation="5dp"
+        app:carbon_elevationShadowColor="@color/shadow"
+        app:carbon_rippleRadius="5dp">
+
+        <ImageView
+            android:id="@+id/image"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginEnd="20dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            style="@style/TextWhite"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            android:gravity="start"
+            android:lineSpacingExtra="4dp"
+            android:text="Lan tỏa càng nhiều\nƯu đãi càng lớn"
+            android:textSize="16sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/image"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <carbon.widget.TextView
+            android:id="@+id/tvBanner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/yellow"
+            android:fontFamily="@font/sf_pro_display_medium"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="7dp"
+            android:text="Lan tỏa ngay"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            app:carbon_cornerRadius="12dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/tvTitle"
+            app:layout_constraintTop_toBottomOf="@+id/tvTitle"
+            tools:ignore="MissingConstraints" />
+    </carbon.widget.ConstraintLayout>
+
+</carbon.widget.ConstraintLayout>
