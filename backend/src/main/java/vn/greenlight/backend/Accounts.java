@@ -397,16 +397,23 @@ class Accounts {
         require(!demo, "Máy chủ dùng chung phải tắt chế độ demo.");
         require(phone.matches("0[0-9]{9}") && !phone.equals("0944088601") && !phone.equals("0346578599"),
                 "Cần số điện thoại quản trị riêng cho máy chủ dùng chung.");
+        boolean hasDemoAccounts = db.sql("""
+                SELECT EXISTS (SELECT 1 FROM account
+                    WHERE phone IN ('0944088601', '0346578599')
+                    AND (role = 'admin' OR verified_email IS NULL))
+                """).query(Boolean.class).single();
+        require(!hasDemoAccounts, "Database dùng chung vẫn chứa tài khoản mẫu chưa xác minh hoặc Admin mẫu.");
+        var existingRole = db.sql("SELECT role FROM account WHERE phone=?").param(phone).query(String.class).optional();
+        if (existingRole.isPresent()) {
+            require("admin".equals(existingRole.get()), "Số điện thoại cấu hình đã được dùng cho tài khoản khác.");
+            return;
+        }
         require(password.length() >= 16 && password.getBytes(StandardCharsets.UTF_8).length <= 72,
                 "Mật khẩu quản trị ban đầu phải có ít nhất 16 ký tự và tối đa 72 byte.");
-        require(!exists("0944088601") && !exists("0346578599"),
-                "Database dùng chung vẫn chứa tài khoản mẫu. Hãy dùng database mới hoặc dữ liệu đã lọc.");
-        if (!exists(phone)) {
-            db.sql("""
-                    INSERT INTO account(phone,name,role,password_hash)
-                    VALUES (?,'Quản trị viên','admin',?) ON CONFLICT (phone) DO NOTHING
-                    """).param(phone).param(encoder.encode(password)).update();
-        }
+        db.sql("""
+                INSERT INTO account(phone,name,role,password_hash)
+                VALUES (?,'Quản trị viên','admin',?) ON CONFLICT (phone) DO NOTHING
+                """).param(phone).param(encoder.encode(password)).update();
         require("admin".equals(find(phone).role()), "Số điện thoại cấu hình đã được dùng cho tài khoản khác.");
     }
 
