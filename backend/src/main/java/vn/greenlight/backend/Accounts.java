@@ -38,15 +38,13 @@ class Accounts {
 
     private final JdbcClient db;
     private final ReferralRewards rewards;
-    private final SeedRewards seeds;
     private final boolean demo;
     private final SecureRandom random = new SecureRandom();
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    Accounts(JdbcClient db, ReferralRewards rewards, SeedRewards seeds, @Value("${greenlight.demo.enabled}") boolean demo) {
+    Accounts(JdbcClient db, ReferralRewards rewards, @Value("${greenlight.demo.enabled}") boolean demo) {
         this.db = db;
         this.rewards = rewards;
-        this.seeds = seeds;
         this.demo = demo;
     }
 
@@ -57,9 +55,7 @@ class Accounts {
         if (stored.isEmpty() || !encoder.matches(password, stored.get())) {
             throw new ApiFailure(HttpStatus.UNAUTHORIZED, "Số điện thoại hoặc mật khẩu không đúng.");
         }
-        var user = find(phone);
-        if (user.role().equals("user")) seeds.checkIn(user);
-        return issue(user);
+        return issue(find(phone));
     }
 
     Map<String, Object> session(String token) {
@@ -127,9 +123,7 @@ class Accounts {
                 """).param(phone).update();
         require(added == 1, "Số điện thoại đã được đăng ký.");
         consume(phone, "register");
-        var user = find(phone);
-        seeds.checkIn(user);
-        return issue(user);
+        return issue(find(phone));
     }
 
     @Transactional

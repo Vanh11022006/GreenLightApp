@@ -60,6 +60,8 @@ $newPassword = "demo-test-456"
 Call-Api Post "mobile/account/registry" '' @{ account = $phone; name = "Backend QA"; password = $oldPassword } | Out-Null
 $initial = Call-Api Post "mobile/account/verify_otp" '' @{ account = $phone; otp = "123456" }
 Assert ($initial.user.account_role -eq "user") "Registration assigned the wrong role."
+$seedAfterOtp = (Call-Api Get "mobile/seed" $initial.access_token).data
+Assert (!$seedAfterOtp.checkedIn -and $seedAfterOtp.balance -eq 0) "Registration OTP must not grant Seed."
 Call-Api Post "mobile/account/forgotpassword" '' @{ account = $phone } | Out-Null
 Call-Api Post "mobile/account/verify_otp_forgotpassword" '' @{ account = $phone; otp = "123456" } | Out-Null
 Call-Api Post "mobile/account/changePasswordForgot" '' @{ account = $phone; otp = "123456"; password = $newPassword } | Out-Null
@@ -67,9 +69,12 @@ Assert (Call-Api Post "mobile/account/checktoken" $initial.access_token -AllowEr
 Assert (Call-Api Post "mobile/account/changePasswordForgot" '' @{ account = $phone; otp = "123456"; password = $oldPassword } -AllowError).error "OTP was reused."
 $user = (Call-Api Post "mobile/account/login" '' @{ account = $phone; password = $newPassword }).access_token
 $seedStatus = (Call-Api Get "mobile/seed" $user).data
-Assert ($seedStatus.checkedIn -and $seedStatus.cycleDay -eq 1 -and
-    $seedStatus.earnedToday -eq 100 -and $seedStatus.balance -eq 100) "First daily login should grant exactly 100 Seed."
-1..2 | ForEach-Object { Call-Api Post "mobile/seed/check-in" $user | Out-Null }
+Assert (!$seedStatus.checkedIn -and $seedStatus.cycleDay -eq 1 -and
+    $null -eq $seedStatus.earnedToday -and $seedStatus.balance -eq 0) "Login and status must leave check-in available."
+$claimed = (Call-Api Post "mobile/seed/check-in" $user).data
+$retried = (Call-Api Post "mobile/seed/check-in" $user).data
+Assert ($claimed.checkedIn -and $claimed.cycleDay -eq 1 -and $claimed.earnedToday -eq 100 -and
+    $claimed.balance -eq 100 -and $retried.balance -eq $claimed.balance) "Check-in must grant exactly 100 Seed once."
 $seedHistory = (Call-Api Get "mobile/user/history_seed" $user).list
 Assert (@($seedHistory | Where-Object kind -eq 'CHECK_IN').Count -eq 1) "Repeated daily check-in granted duplicate Seed."
 Call-Api Post "mobile/user/kyc" $user @{ name = "Backend QA Updated"; email = "qa@example.test"; address = "Test address" } | Out-Null

@@ -2,6 +2,8 @@ package com.greenlightvietnam.greenlight.ui.wallet;
 
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.model.wallet.SeedStatusModel;
@@ -12,10 +14,16 @@ import com.greenlightvietnam.greenlight.databinding.ItemSeedDayBinding;
 import com.greenlightvietnam.greenlight.ui.base.BaseActivity;
 import io.reactivex.rxjava3.core.Single;
 import java.text.NumberFormat;
+import java.time.Duration;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Locale;
 
 public final class SeedRewardsActivity extends BaseActivity<ActivitySeedRewardsBinding> {
+    private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
     private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
+    private final Handler dayChangeHandler = new Handler(Looper.getMainLooper());
+    private final Runnable refreshAtDayChange = this::refreshForNewDay;
     private SeedStatusModel.Status status;
     private boolean loading;
 
@@ -26,13 +34,34 @@ public final class SeedRewardsActivity extends BaseActivity<ActivitySeedRewardsB
     @Override
     public void onCreate() {
         initViewTopBar("Điểm danh hằng ngày", null);
-        getBinding().btnCheckIn.setOnClickListener(view -> load(status != null && !status.checkedIn));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         load(false);
+        scheduleDayChange();
+    }
+
+    @Override
+    protected void onPause() {
+        dayChangeHandler.removeCallbacks(refreshAtDayChange);
+        super.onPause();
+    }
+
+    private void refreshForNewDay() {
+        if (loading) {
+            dayChangeHandler.postDelayed(refreshAtDayChange, 1000);
+            return;
+        }
+        load(false);
+        scheduleDayChange();
+    }
+
+    private void scheduleDayChange() {
+        var now = ZonedDateTime.now(VIETNAM);
+        var nextDay = now.toLocalDate().plusDays(1).atStartOfDay(VIETNAM);
+        dayChangeHandler.postDelayed(refreshAtDayChange, Duration.between(now, nextDay).toMillis() + 1);
     }
 
     private void load(boolean checkIn) {
@@ -52,8 +81,9 @@ public final class SeedRewardsActivity extends BaseActivity<ActivitySeedRewardsB
             });
             observer.onError((message, code, type) -> {
                 loading = false;
-                binding.tvCheckInStatus.setText(message.trim().isEmpty() ? "Không tải được điểm Seed." : message);
+                binding.tvCheckInStatus.setText(message == null || message.isBlank() ? "Không tải được điểm Seed." : message);
                 binding.btnCheckIn.setText("Thử lại");
+                binding.btnCheckIn.setOnClickListener(view -> load(false));
                 binding.btnCheckIn.setVisibility(View.VISIBLE);
                 binding.btnCheckIn.setEnabled(true);
             });
@@ -69,6 +99,7 @@ public final class SeedRewardsActivity extends BaseActivity<ActivitySeedRewardsB
         binding.tvCheckInStatus.setText(status.checkedIn
                 ? "Đã nhận +" + numbers.format(earned) + " Seed hôm nay" : "Hôm nay đến lượt ngày " + day);
         binding.btnCheckIn.setText("Điểm danh hôm nay");
+        binding.btnCheckIn.setOnClickListener(view -> load(true));
         binding.btnCheckIn.setVisibility(status.checkedIn ? View.GONE : View.VISIBLE);
         binding.btnCheckIn.setEnabled(!status.checkedIn);
         binding.seedDays.removeAllViews();
