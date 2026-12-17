@@ -297,23 +297,6 @@
                 android:visibility="gone" />
 
             <carbon.widget.TextView
-                android:id="@+id/btnVerifyEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:drawableStart="@drawable/ic_contact_email"
-                android:drawableEnd="@drawable/ic_forwar_calender"
-                android:drawablePadding="12dp"
-                android:drawableTint="@color/textBlueDarkV2"
-                android:fontFamily="@font/sf_pro_display_medium"
-                android:paddingVertical="12dp"
-                android:text="Xác minh email"
-                android:textColor="@color/textBlueDarkV2"
-                android:textSize="16sp"
-                android:visibility="gone"
-                app:carbon_rippleColor="@color/transparentClick" />
-
-            <carbon.widget.TextView
                 android:id="@+id/btnVerifyAccount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

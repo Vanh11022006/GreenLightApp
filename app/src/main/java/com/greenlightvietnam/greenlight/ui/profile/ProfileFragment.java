@@ -80,10 +80,7 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
         binding.btnCertificate.setOnClickListener(button -> open(DigitalCertificateListActivity.class));
         binding.btnMyGifts.setOnClickListener(button -> open(MyGiftsActivity.class));
         if (BuildConfig.SHARED_SERVER) {
-            binding.btnVerifyEmail.setVisibility(View.VISIBLE);
-            binding.btnVerifyEmail.setOnClickListener(button -> open(EmailVerificationActivity.class));
             binding.btnAccountBank.setVisibility(View.GONE);
-            binding.btnMyGifts.setVisibility(View.GONE);
         }
         binding.btnLogout.setOnClickListener(button -> LogoutConfirmation.show(requireActivity()));
         LifecycleRequests.subscribeUntilDestroy(repository.onContact(), requireContext(), LoadingType.NOT, observer -> {

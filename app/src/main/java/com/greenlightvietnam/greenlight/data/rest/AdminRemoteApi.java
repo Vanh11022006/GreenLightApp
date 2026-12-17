@@ -33,9 +33,14 @@ public final class AdminRemoteApi {
                 .body(Map.of("phone", phone, "name", name, "password", password)), new TypeToken<Map<String, Object>>() {});
     }
 
-    public Callable<Map<String, Object>> createTree(String token, String name, String description) {
+    public Callable<Map<String, Object>> createTree(String token, String name, String description, int price) {
         return http.call(post("admin/trees").header("token", token)
-                .body(Map.of("name", name, "description", description)), new TypeToken<Map<String, Object>>() {});
+                .body(Map.of("name", name, "description", description, "price", price)), new TypeToken<Map<String, Object>>() {});
+    }
+
+    public Callable<Map<String, Object>> updateTreePrice(String token, String id, int price) {
+        return http.call(put("admin/trees/{id}/price").path("id", id).header("token", token)
+                .body(Map.of("price", price)), new TypeToken<Map<String, Object>>() {});
     }
 
     public Callable<AdminRegistrationAudit> registrationAudit(String token, String id) {

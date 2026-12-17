@@ -144,12 +144,21 @@ class Catalog implements ApplicationRunner {
                 .param(id).param(name).param(price).param(description).update();
     }
 
-    Tree addSharedTree(String name, String description) {
+    Tree addSharedTree(String name, String description, int price) {
         require(hasText(name, 120) && description != null && description.length() <= 1000,
                 "Thông tin loài cây không hợp lệ.");
-        var tree = new Tree(java.util.UUID.randomUUID().toString(), name.strip(), 0, description.strip());
+        require(price >= 0, "Đơn giá một cây không hợp lệ.");
+        var tree = new Tree(java.util.UUID.randomUUID().toString(), name.strip(), price, description.strip());
         seedTree(tree.id(), tree.name(), tree.price(), tree.description());
         return tree;
+    }
+
+    Tree updateTreePrice(String id, int price) {
+        require(price > 0, "Đơn giá một cây phải lớn hơn 0.");
+        return db.sql("""
+                UPDATE tree_species SET price=? WHERE id=? RETURNING id,name,price,description
+                """).param(price).param(id).query(Tree.class).optional()
+                .orElseThrow(() -> ApiFailure.missing("Loài cây không hợp lệ."));
     }
 
     private static boolean hasText(String value, int limit) {

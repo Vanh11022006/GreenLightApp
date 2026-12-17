@@ -78,10 +78,12 @@ public class AdminActivity extends DemoFormActivity {
     }
 
     private static final class TreePrice {
+        final String id;
         final String name;
         final long price;
 
-        TreePrice(String name, long price) {
+        TreePrice(String id, String name, long price) {
+            this.id = id;
             this.name = name;
             this.price = price;
         }
@@ -218,14 +220,14 @@ public class AdminActivity extends DemoFormActivity {
             try {
                 var result = backendValue(adminApi().trees(token));
                 if (!result.error) {
-                    for (var tree : result.data) prices.add(new TreePrice(tree.name, tree.price));
+                    for (var tree : result.data) prices.add(new TreePrice(tree.id, tree.name, tree.price));
                 }
             } catch (Exception ignored) {
                 // Projects remain available if the optional species prices fail to load.
             }
         } else {
             catalog = new AdminCatalog(DemoStore.adminProjects(token), DemoStore.adminPacks(token));
-            for (DemoStore.Species species : DemoStore.species) prices.add(new TreePrice(species.name, species.price));
+            for (DemoStore.Species species : DemoStore.species) prices.add(new TreePrice(null, species.name, species.price));
         }
         prices.sort(Comparator.comparingLong(tree -> tree.price));
         return new CatalogSnapshot(catalog, prices);
@@ -653,6 +655,7 @@ public class AdminActivity extends DemoFormActivity {
     private void showProjects() {
         action("Thêm dự án", () -> editProject(null));
         if (BuildConfig.SHARED_SERVER) action("Thêm loài cây", this::addTree);
+        if (BuildConfig.SHARED_SERVER && !treePrices.isEmpty()) action("Quản lý giá loài cây", false, this::showTreePrices);
         var counts = catalogData.packs.stream().collect(Collectors.groupingBy(pack -> pack.projectId, Collectors.counting()));
         for (Project project : catalogData.projects) {
             String state = project.hidden ? "Đã ẩn" : "Đang mở";
@@ -669,8 +672,23 @@ public class AdminActivity extends DemoFormActivity {
         screen("Thêm loài cây", this::showTab);
         EditText name = input("Tên loài", "");
         EditText description = input("Mô tả", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        EditText price = input("Đơn giá mỗi cây (VNĐ mô phỏng)", "", InputType.TYPE_CLASS_NUMBER);
         action("Lưu loài cây", () -> fetch(
-                adminApi().createTree(getToken(), value(name), value(description)), ignored -> refreshTab()));
+                adminApi().createTree(getToken(), value(name), value(description), number(price, 0)), ignored -> refreshTab()));
+    }
+
+    private void showTreePrices() {
+        screen("Giá loài cây", this::showTab);
+        for (TreePrice tree : treePrices) {
+            LinearLayout card = section(tree.name, tree.price > 0 ? money.format(tree.price) + " ₫/cây" : "Chưa có đơn giá");
+            action("Sửa đơn giá", card, false, () -> {
+                screen(tree.name, this::showTreePrices);
+                EditText price = input("Đơn giá mỗi cây (VNĐ mô phỏng)",
+                        tree.price > 0 ? Long.toString(tree.price) : "", InputType.TYPE_CLASS_NUMBER);
+                action("Lưu đơn giá", () -> fetch(
+                        adminApi().updateTreePrice(getToken(), tree.id, number(price, 0)), ignored -> refreshTab()));
+            });
+        }
     }
 
     private void editProject(Project project) {
@@ -715,7 +733,6 @@ public class AdminActivity extends DemoFormActivity {
 
     private void addPackPrices(LinearLayout card, Pack pack) {
         label(priceRange(pack.trees, pack.sale), card);
-        if (BuildConfig.SHARED_SERVER) return;
         LinearLayout table = column();
         table.setVisibility(View.GONE);
         TextView toggle = text("Xem giá theo loài ▾", 14, primary, true);
@@ -748,8 +765,7 @@ public class AdminActivity extends DemoFormActivity {
             table.setVisibility(View.GONE);
             if (count < 1 || count > 100 || discount < 0 || discount > 99) {
                 summary.setText("Nhập số cây từ 1–100 và mức giảm từ 0–99%.");
-            } else if (BuildConfig.SHARED_SERVER) summary.setText(priceRange(count, discount));
-            else if (treePrices.isEmpty()) summary.setText("Không tải được giá theo loài.");
+            } else if (treePrices.isEmpty()) summary.setText("Không tải được giá theo loài.");
             else {
                 renderPriceTable(table, count, discount);
                 table.setVisibility(View.VISIBLE);
@@ -767,18 +783,22 @@ public class AdminActivity extends DemoFormActivity {
     }
 
     private String priceRange(int trees, int discount) {
-        if (BuildConfig.SHARED_SERVER) {
-            return "Điểm sau giảm: " + money.format(discountedTreePackPrice(100, trees, discount)) + " Seed/gói";
+        var priced = treePrices.stream().filter(tree -> tree.price > 0).collect(Collectors.toList());
+        String price = "Chưa có đơn giá VNĐ";
+        if (!priced.isEmpty()) {
+            long min = discountedTreePackPrice(priced.get(0).price, trees, discount);
+            long max = discountedTreePackPrice(priced.get(priced.size() - 1).price, trees, discount);
+            price = "Giá sau giảm: " + money.format(min) + (min == max ? "" : "–" + money.format(max)) + " ₫/gói";
         }
-        long min = discountedTreePackPrice(treePrices.get(0).price, trees, discount);
-        long max = discountedTreePackPrice(treePrices.get(treePrices.size() - 1).price, trees, discount);
-        return "Giá sau giảm: " + money.format(min) + (min == max ? "" : "–" + money.format(max)) + " ₫/gói";
+        return BuildConfig.SHARED_SERVER
+                ? price + "\n" + money.format(discountedTreePackPrice(100, trees, discount)) + " Seed/gói" : price;
     }
 
     private void renderPriceTable(LinearLayout table, int trees, int discount) {
         table.removeAllViews();
         priceRow(table, true, "Loài cây", "Đơn giá mỗi cây", "Giá sau giảm / gói");
         for (TreePrice tree : treePrices) {
+            if (tree.price <= 0) continue;
             long total = discountedTreePackPrice(tree.price, trees, discount);
             priceRow(table, false, tree.name, money.format(tree.price) + " ₫", money.format(total) + " ₫");
         }

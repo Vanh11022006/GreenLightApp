@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.gson.Gson;
 import com.greenlightvietnam.greenlight.R;
-import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.data.model.profit.TransactionCacheModel;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
 import com.greenlightvietnam.greenlight.databinding.FragmentHomeBinding;
@@ -86,15 +85,7 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
     public void onViewCreated(@NonNull View view) {
         binding.btnProfile.setOnClickListener(button ->
                 ((MainActivity) requireActivity()).clickBtnBottomBar(R.id.btnProfile));
-        if (BuildConfig.SHARED_SERVER) {
-            ((View) binding.tvMoreInvestmentPackage.getParent()).setVisibility(View.GONE);
-            binding.rvInvestmentPackageList.setVisibility(View.GONE);
-            binding.btnProfit.setVisibility(View.GONE);
-            binding.btnGiftTree.setVisibility(View.GONE);
-            binding.btnSpread.setVisibility(View.GONE);
-        } else {
-            bindPackages();
-        }
+        bindPackages();
         bindNewsAndQuestions();
         binding.rvTree.setAdapter(trees);
         trees.setOnAdapterListener((id, tree, position) ->
@@ -103,6 +94,7 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
         subscribeUntilDestroy(repository.onGetTree(), requireContext(), LoadingType.NOT, observer -> {
             observer.onNext(result -> {
                 trees.setItems(result.data, 0);
+                binding.tvEmptyTreeCatalog.setVisibility(result.data.isEmpty() ? View.VISIBLE : View.GONE);
             });
         });
 
@@ -118,8 +110,7 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
         binding.btnContract.setOnClickListener(button -> contract.launch(new Intent(requireContext(), ContractActivity.class)));
         binding.btnProject.setOnClickListener(button -> open(ProjectActivity.class));
 
-        binding.adBanner.setAdapter(new AdsAdapter(BuildConfig.SHARED_SERVER
-                ? Arrays.asList(HomeBanner.PROJECTS, HomeBanner.FOREST) : Arrays.asList(HomeBanner.values())));
+        binding.adBanner.setAdapter(new AdsAdapter(Arrays.asList(HomeBanner.values())));
         binding.adBanner.addBannerLifecycleObserver(this).setIndicator(new CircleIndicator(requireContext()))
                 .setBannerGalleryEffect(0, 0).setOnBannerListener((item, position) -> {
                     if (!(item instanceof HomeBanner banner)) return;

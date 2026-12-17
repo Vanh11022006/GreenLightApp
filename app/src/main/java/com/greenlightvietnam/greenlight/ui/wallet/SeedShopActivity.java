@@ -30,10 +30,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public final class SeedShopActivity extends BaseActivity<ActivitySeedShopBinding> {
-    public static final String PROJECT_ID = "seed_shop_project_id";
     private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
 
     public SeedShopActivity() {
@@ -70,9 +68,7 @@ public final class SeedShopActivity extends BaseActivity<ActivitySeedShopBinding
     private void loadOffers(long balance) {
         LifecycleRequests.subscribeUntilDestroyNotCheckError(getRepository().onSeedOffers(), this, LoadingType.NOT, observer -> {
             observer.onNext(result -> {
-                String project = getIntent().getStringExtra(PROJECT_ID);
-                showOffers(balance, project == null ? result.data
-                        : result.data.stream().filter(offer -> project.equals(offer.projectId)).collect(Collectors.toList()));
+                showOffers(balance, result.data);
             });
             observer.onError((message, code, type) -> {
                 showLoadError(message);

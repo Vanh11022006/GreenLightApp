@@ -483,6 +483,16 @@
             android:text="Cây trồng"
             android:textSize="16sp" />
 
+        <TextView
+            android:id="@+id/tvEmptyTreeCatalog"
+            style="@style/TextGreyDark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="8dp"
+            android:text="Chưa có loài cây trong danh mục."
+            android:visibility="gone" />
+
         <com.yarolegovich.discretescrollview.DiscreteScrollView
             android:id="@+id/rvTree"
             android:layout_width="match_parent"

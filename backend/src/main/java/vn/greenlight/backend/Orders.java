@@ -87,6 +87,7 @@ class Orders {
         }
         var project = catalog.project(projectId, true);
         var tree = catalog.tree(treeId);
+        require(seedCost != null || tree.price() > 0, "Loài cây chưa có giá tài trợ VNĐ.");
         var selected = new ArrayList<Selection>();
         var titles = new ArrayList<String>();
         int count = 0;

@@ -370,7 +370,7 @@ class Accounts {
                 """).param(phone).update();
         require(demo || updated == 1, "Tài khoản chưa có hồ sơ giấy tờ để duyệt.");
         db.sql("UPDATE account SET kyc_status=1 WHERE phone=?").param(phone).update();
-        if (demo) rewards.creditEligible(phone);
+        if (demo || shared) rewards.creditEligible(phone);
     }
 
     Map<String, Object> reviewKyc(String phone) {
@@ -472,7 +472,7 @@ class Accounts {
     }
 
     void requireSimulatedPayments() {
-        if (!demo) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "Dịch vụ thanh toán chưa được cấu hình.");
+        if (!demo && !shared) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "Dịch vụ thanh toán chưa được cấu hình.");
     }
 
     private static ApiFailure expired() {

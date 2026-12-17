@@ -13,7 +13,8 @@ class AdminApi {
     record Decision(Orders.Status status, String reason) {}
     record Reply(String reply) {}
     record NewAccount(String phone, String name, String password) {}
-    record NewTree(String name, String description) {}
+    record NewTree(String name, String description, int price) {}
+    record TreePrice(int price) {}
     record CompletionDate(LocalDate completedOn, String source) {}
     record AuditResult(List<RegistrationAudit.Entry> data, LocalDate completionDateMin) {}
     private final Accounts accounts;
@@ -42,7 +43,14 @@ class AdminApi {
     @PostMapping("/trees")
     Catalog.Tree addTree(@RequestHeader(value = "token", required = false) String token, @RequestBody NewTree request) {
         accounts.sharedAdmin(token);
-        return catalog.addSharedTree(request.name(), request.description());
+        return catalog.addSharedTree(request.name(), request.description(), request.price());
+    }
+
+    @PutMapping("/trees/{id}/price")
+    Catalog.Tree updateTreePrice(@RequestHeader(value = "token", required = false) String token,
+                                 @PathVariable String id, @RequestBody TreePrice request) {
+        accounts.sharedAdmin(token);
+        return catalog.updateTreePrice(id, request.price());
     }
 
     @GetMapping("/registrations")

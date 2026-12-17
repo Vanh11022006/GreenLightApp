@@ -46,7 +46,7 @@ APK nằm tại `app/build/outputs/apk/debug/app-debug.apk`. Admin đăng nhập
 
 Kiểm tra dữ liệu chung bằng cách đăng nhập cùng một tài khoản trên hai điện thoại. Điểm danh trên máy A và mở lại Ví trên máy B để thấy cùng số dư Seed. Sau đó đổi gói bằng Seed trên máy A và mở danh sách đăng ký bằng tài khoản Admin trên máy B. Chi phí gói mặc định là **100 Seed mỗi cây** trước mức giảm của gói.
 
-Ví VNĐ hỗ trợ **nạp và rút mô phỏng**, bắt đầu từ 0 VNĐ và dùng chung lịch sử trên các máy của cùng một tài khoản. Sau khi duyệt KYC, thử nạp 100.000 VNĐ trên máy A rồi rút 30.000 VNĐ trên máy B. Số dư sau khi tải lại phải là 70.000 VNĐ. Giao dịch ghi vào PostgreSQL. Đổi gói dùng Seed.
+Ví VNĐ hỗ trợ **nạp, rút và thanh toán trồng hoặc tặng cây mô phỏng**, bắt đầu từ 0 VNĐ và dùng chung lịch sử trên các máy của cùng một tài khoản. Sau khi duyệt KYC, thử nạp 100.000 VNĐ trên máy A rồi rút 30.000 VNĐ trên máy B. Số dư sau khi tải lại phải là 70.000 VNĐ. Giao dịch ghi vào PostgreSQL. Mục **Đổi quà** riêng sử dụng Seed. Admin đặt đơn giá VNĐ cho loài cây trong **Danh mục → Quản lý giá loài cây**. Loài chưa có giá vẫn xuất hiện trong danh sách đổi bằng Seed.
 
 ## OTP email qua Brevo trên Render
 
@@ -60,7 +60,7 @@ Trên web service Render, đặt `GREENLIGHT_DEMO_ENABLED=false`, `GREENLIGHT_SH
 
 Khi Brevo giới hạn địa chỉ gọi API, lấy các dải của web service ở **Connect → Outbound** trên Render và thêm vào danh sách IP được phép trong Brevo. API key và bí mật OTP chỉ nằm trên backend.
 
-Kiểm tra trên APK build với `-PgreenlightSharedBuild=true`. Đăng ký với số điện thoại và email, nhập mã từ hộp thư, rồi đăng nhập bằng số điện thoại. Với tài khoản cũ, vào **Cá nhân → Xác minh email** và dùng mật khẩu hiện tại để thêm email nhận mã. Dùng **Quên mật khẩu** để kiểm tra mã đặt lại, đổi mật khẩu và phiên cũ hết hiệu lực. OTP có hạn 5 phút, gửi lại sau 60 giây, tối đa 5 lần thử cho mỗi mã. Với KYC, người dùng gửi hai ảnh giấy tờ và Admin kiểm tra hồ sơ trước khi duyệt.
+Kiểm tra trên APK build với `-PgreenlightSharedBuild=true`. Đăng ký với số điện thoại và email, nhập mã từ hộp thư, rồi đăng nhập bằng số điện thoại. Tài khoản cũ chưa có email khôi phục sẽ được dẫn tới màn thêm email khi bắt đầu gửi hồ sơ KYC. Dùng **Quên mật khẩu** để kiểm tra mã đặt lại, đổi mật khẩu và phiên cũ hết hiệu lực. OTP có hạn 5 phút, gửi lại sau 60 giây, tối đa 5 lần thử cho mỗi mã. Với KYC, người dùng gửi hai ảnh giấy tờ và Admin kiểm tra hồ sơ trước khi duyệt.
 
 ## Xem dữ liệu bằng pgAdmin 4
 

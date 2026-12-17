@@ -14,6 +14,7 @@ import com.greenlightvietnam.greenlight.ui.tree.tree_details.adapter.TreeAdapter
 import com.youth.banner.indicator.CircleIndicator;
 import com.youth.banner.listener.OnPageChangeListener;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public final class SelectTreeActivity extends BaseActivity<ActivitySelectTreeBinding> {
     private final ActivityResultLauncher<Intent> selectQuantity = registerForActivityResult(
@@ -35,17 +36,23 @@ public final class SelectTreeActivity extends BaseActivity<ActivitySelectTreeBin
         boolean gift = projectType == SelectProjectTypeEnum.TREE_GIFT;
         initViewTopBar(gift ? "Tặng quà" : "Trồng cây");
         if (gift) binding.tvDescription.setText("Hãy chọn giống cây mà bạn muốn\ntặng!");
+        binding.btnNext.setEnabled(false);
         binding.btnNext.setOnClickListener(view -> openQuantity());
         LifecycleRequests.subscribeUntilDestroy(repository.onGetTree(), this, LoadingType.SHOW_SHADOW, observer -> {
             observer.onNext(response -> {
-                showTrees(response.data);
+                showTrees(response.data.stream().filter(item -> item.price > 0).collect(Collectors.toList()));
             });
         });
     }
 
     private void showTrees(List<TreeModel.Data> trees) {
-        if (trees.isEmpty()) return;
+        if (trees.isEmpty()) {
+            binding.tvDescription.setText("Chưa có loài cây có đơn giá VNĐ để chọn.");
+            binding.adBanner.setVisibility(android.view.View.GONE);
+            return;
+        }
         tree = trees.get(0);
+        binding.btnNext.setEnabled(true);
         TreeAdapter adapter = new TreeAdapter(trees);
         binding.adBanner.setAdapter(adapter);
         binding.adBanner.addBannerLifecycleObserver(this)

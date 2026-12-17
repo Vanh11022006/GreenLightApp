@@ -53,6 +53,9 @@ public final class SelectProjectActivity extends BaseActivity<ActivitySelectProj
         LifecycleRequests.subscribeUntilDestroy(repository.onProject(), this, LoadingType.SHOW_SHADOW, observer -> {
             observer.onNext(response -> {
                 adapter.setItems(response.data, 0);
+                if (response.data.isEmpty()) {
+                    binding.tvProjectSelectionMessage.setText("Hiện chưa có dự án đang mở để chọn.");
+                }
             });
         });
     }
