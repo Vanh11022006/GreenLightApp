@@ -1,10 +1,12 @@
 package com.greenlightvietnam.greenlight.ui.wallet;
 
 import android.content.Intent;
+import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import com.greenlightvietnam.greenlight.R;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.data.model.bank.UserBankModel;
 import com.greenlightvietnam.greenlight.data.model.request.WithdrawRequestModel;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
@@ -17,6 +19,7 @@ import com.greenlightvietnam.greenlight.ui.profile.bank.adapter.BankAccountAdapt
 import com.greenlightvietnam.greenlight.utils.constant.Defaults;
 import com.greenlightvietnam.greenlight.utils.ext.TextInputListeners;
 import androidx.recyclerview.widget.RecyclerView;
+import java.util.Objects;
 import java.util.UUID;
 
 public final class WithdrawMoneyActivity extends BaseActivity<ActivityWithdrawMoneyBinding> {
@@ -48,6 +51,10 @@ public final class WithdrawMoneyActivity extends BaseActivity<ActivityWithdrawMo
         binding.btnWithdrawMoney.setOnClickListener(view -> {
             UserBankModel.Data selectedBank = bank;
             int amount = validAmount();
+            if (BuildConfig.SHARED_SERVER && amount > 0 && !sending) {
+                sendWithdrawal(null, amount);
+                return;
+            }
             if (selectedBank != null && amount > 0) {
                 ApprovedKyc.require(this, repository, () -> {
                     if (!sending) sendWithdrawal(selectedBank.id, amount);
@@ -56,7 +63,14 @@ public final class WithdrawMoneyActivity extends BaseActivity<ActivityWithdrawMo
         });
         binding.btnAddBankAccount.setOnClickListener(view -> ApprovedKyc.require(this, repository,
                 () -> addBankAccount.launch(new Intent(this, AddBankAccountActivity.class))));
-        loadBanks();
+        if (BuildConfig.SHARED_SERVER) {
+            binding.tvDescription.setText("Chỉ trừ số dư VNĐ mô phỏng trong ứng dụng.");
+            binding.btnWithdrawMoney.setText("Rút mô phỏng");
+            binding.btnAddBankAccount.setVisibility(View.GONE);
+            binding.rvBankAccount.setVisibility(View.GONE);
+        } else {
+            loadBanks();
+        }
         updateButton();
     }
 
@@ -69,13 +83,13 @@ public final class WithdrawMoneyActivity extends BaseActivity<ActivityWithdrawMo
     }
 
     private void updateButton() {
-        boolean enabled = !sending && bank != null && validAmount() > 0;
+        boolean enabled = !sending && (BuildConfig.SHARED_SERVER || bank != null) && validAmount() > 0;
         binding.btnWithdrawMoney.setEnabled(enabled);
         binding.btnWithdrawMoney.setBackgroundResource(enabled ? R.color.colorPrimary : R.color.backgroundBtnDisable);
     }
 
     private void sendWithdrawal(String bankId, int amount) {
-        if (pendingRequest == null || !pendingRequest.id.equals(bankId) || pendingRequest.total != amount) {
+        if (pendingRequest == null || !Objects.equals(pendingRequest.id, bankId) || pendingRequest.total != amount) {
             pendingRequest = new WithdrawRequestModel(bankId, "", "", "", amount, UUID.randomUUID().toString());
         }
         sending = true;

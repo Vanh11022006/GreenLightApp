@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.view.View;
 import android.widget.Toast;
 import com.google.gson.Gson;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.model.home.PackageInvestModel;
 import com.greenlightvietnam.greenlight.data.model.home.ProjectDetailModel;
@@ -14,6 +15,7 @@ import com.greenlightvietnam.greenlight.ui.base.BaseActivity;
 import com.greenlightvietnam.greenlight.ui.home.project.adapter.ImageSlideAdapter;
 import com.greenlightvietnam.greenlight.ui.profile.ApprovedKyc;
 import com.greenlightvietnam.greenlight.ui.tree.tree_details.SelectTreeActivity;
+import com.greenlightvietnam.greenlight.ui.wallet.SeedShopActivity;
 import com.greenlightvietnam.greenlight.utils.ext.WebviewExt;
 import com.greenlightvietnam.greenlight.utils.ext.DisplayFormats;
 import com.greenlightvietnam.greenlight.utils.ext.ImageExt;
@@ -44,11 +46,16 @@ public final class ProjectDetailActivity extends BaseActivity<ActivityProjectDet
         binding.rvImageSlide.addOnItemChangedListener((holder, position) -> showImage(position));
         binding.btnRegisterInfo.setOnClickListener(view -> {
             if (!projectOpen) return;
+            if (BuildConfig.SHARED_SERVER) {
+                startActivity(new Intent(this, SeedShopActivity.class).putExtra(SeedShopActivity.PROJECT_ID, projectId));
+                return;
+            }
             ApprovedKyc.require(this, repository, () -> startActivity(new Intent(this, SelectTreeActivity.class)
                     .putExtra("projectId", projectId)
                     .putExtra("projectName", binding.tvTitle.getText().toString())
                     .putExtra("itemPackageInvest", new Gson().toJson(new PackageInvestModel.Data("climate", "Doanh nhân khí hậu")))));
         });
+        if (BuildConfig.SHARED_SERVER) binding.btnRegisterInfo.setText("Đổi gói cây bằng Seed");
         LifecycleRequests.subscribeUntilDestroyNotCheckError(repository.onProjectDetail(projectId), this, LoadingType.NOT, observer -> {
             observer.onNext(response -> {
                 showProject(response.data);

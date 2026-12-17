@@ -56,6 +56,11 @@
     <string name="support_dialog_close">Đóng hỗ trợ</string>
     <string name="support_dialog_hotline">Gọi Hotline</string>
     <string name="support_dialog_fanpage">Nhắn tin qua Fanpage</string>
+    <string name="admin_account_title">Tài khoản</string>
+    <string name="admin_account_close">Đóng hộp thoại</string>
+    <string name="admin_account_role">Quản trị viên</string>
+    <string name="admin_account_details">Thông tin tài khoản</string>
+    <string name="admin_account_logout">Đăng xuất</string>
     <string name="certificate_title">Chứng chỉ số</string>
     <string name="certificate_view">Xem chứng chỉ</string>
     <string name="certificate_image">Ảnh chứng chỉ trồng cây</string>

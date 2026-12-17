@@ -19,15 +19,13 @@ class WalletMovementApi {
 
     @PostMapping("/user/deposit_demo")
     Map<String, Object> deposit(@RequestHeader(value = "token", required = false) String token, @RequestBody Movement input) {
-        var user = accounts.verifiedUser(token);
-        accounts.checkDemo();
+        var user = accounts.simulatedWalletUser(token);
         return result(wallet.move(user.phone(), WalletMovements.Kind.DEPOSIT, input.total(), null, input.request_id()));
     }
 
     @PostMapping("/withdraw/add")
     Map<String, Object> withdraw(@RequestHeader(value = "token", required = false) String token, @RequestBody Movement input) {
-        var user = accounts.verifiedUser(token);
-        accounts.checkDemo();
+        var user = accounts.simulatedWalletUser(token);
         return result(wallet.move(user.phone(), WalletMovements.Kind.WITHDRAWAL, input.total(), input.id(), input.request_id()));
     }
 

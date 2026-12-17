@@ -12,6 +12,7 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.text.HtmlCompat;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.rest.DemoStore;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
@@ -72,12 +73,14 @@ public final class PersonUpdateInfoActivity extends BaseActivity<ActivityPersonU
         binding.viewPaint.setOnClickListener(view -> Keyboard.hideSoftKeyboard(this));
         binding.btnFrontIdentityClose.setOnClickListener(view -> showCertificate(null));
         binding.viewCertificationEnterpriseEmpty.setOnClickListener(view -> pickCertificate.launch("image/*"));
+        binding.edtEmail.setVisibility(BuildConfig.SHARED_SERVER ? View.VISIBLE : View.GONE);
+        if (BuildConfig.SHARED_SERVER) binding.btnRegisterInfo.setText("Gửi mã xác minh");
         if (personType == PersonTypeEnum.PERSONAL) {
             binding.viewTax.setVisibility(View.GONE);
             binding.viewNameCompany.setVisibility(View.GONE);
             binding.viewCertificationEnterprise.setVisibility(View.GONE);
         }
-        FormField[] fields = {binding.edtName, binding.edtCompanyName, binding.edtTaxCode,
+        FormField[] fields = {binding.edtName, binding.edtCompanyName, binding.edtTaxCode, binding.edtEmail,
                 binding.edtAccount, binding.edtPass, binding.edtPass2};
         for (FormField input : fields) {
             TextInputListeners.afterTextChanged(input, ignored -> {
@@ -119,7 +122,13 @@ public final class PersonUpdateInfoActivity extends BaseActivity<ActivityPersonU
         binding.viewStep2.setBackgroundResource(R.color.backgroundStepRegistered);
         binding.viewStep2.setTextColor(getColor(android.R.color.white));
         binding.btnVerify.setEnabled(false);
-        binding.tvNotifyOtpSendInfo.setText(HtmlCompat.fromHtml(
+        if (BuildConfig.SHARED_SERVER) {
+            String email = text(binding.edtEmail);
+            int at = email.indexOf('@');
+            binding.tvNotifyOtpSendInfo.setText(at > 0
+                    ? "Mã xác minh đã được gửi tới " + email.substring(0, 1) + "•••" + email.substring(at)
+                    : "Mã xác minh đã được gửi tới email đăng ký.");
+        } else binding.tvNotifyOtpSendInfo.setText(HtmlCompat.fromHtml(
                 "Số điện thoại: " + OTPActivity.maskedOtpPhone(text(binding.edtAccount))
                         + "<br>Mã OTP mô phỏng <font color=#3DAB25><b>" + DemoStore.OTP + "</b></font>",
                 HtmlCompat.FROM_HTML_MODE_LEGACY));
@@ -148,7 +157,7 @@ public final class PersonUpdateInfoActivity extends BaseActivity<ActivityPersonU
                 repository.onRegistryAccount(text(binding.edtName), text(binding.edtPass),
                         text(binding.edtAccount), personType == PersonTypeEnum.BUSINESS,
                         text(binding.edtCompanyName), text(binding.edtTaxCode), text(binding.edtCodeUser),
-                        firebaseToken, businessCertificate), this, LoadingType.SHOW_SHADOW, observer -> {
+                        firebaseToken, businessCertificate, text(binding.edtEmail)), this, LoadingType.SHOW_SHADOW, observer -> {
                     observer.onNext(response -> {
                         if (binding.viewOtp.getVisibility() == View.VISIBLE) startOtpTimer();
                         else showOtp();
@@ -182,7 +191,7 @@ public final class PersonUpdateInfoActivity extends BaseActivity<ActivityPersonU
         binding.btnRefreshOtp.setEnabled(false);
         otpTimer = new CountDownTimer(300_000L, 1000L) {
             @Override public void onTick(long remaining) {
-                binding.btnRefreshOtp.setText(OTPActivity.otpTimeRemaining(remaining));
+                OTPActivity.showOtpTimer(binding.btnRefreshOtp, remaining);
             }
             @Override public void onFinish() {
                 binding.btnRefreshOtp.setEnabled(true);
@@ -194,6 +203,7 @@ public final class PersonUpdateInfoActivity extends BaseActivity<ActivityPersonU
     private void updateRegisterButton() {
         boolean ready = !text(binding.edtName).isEmpty() && !text(binding.edtAccount).isEmpty()
                 && !text(binding.edtPass).isEmpty() && !text(binding.edtPass2).isEmpty();
+        if (BuildConfig.SHARED_SERVER) ready &= !text(binding.edtEmail).isBlank();
         if (personType == PersonTypeEnum.BUSINESS) {
             ready &= !text(binding.edtCompanyName).isEmpty() && !text(binding.edtTaxCode).isEmpty()
                     && !businessCertificate.isEmpty();
@@ -209,6 +219,16 @@ public final class PersonUpdateInfoActivity extends BaseActivity<ActivityPersonU
             return invalid(binding.edtCompanyName, R.string.error_input_company_name);
         }
         if (binding.edtAccount.validate()) return invalid(binding.edtAccount, R.string.error_input_phone_empty);
+        if (BuildConfig.SHARED_SERVER) {
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(text(binding.edtEmail)).matches()) {
+                showError(binding.edtEmail, "Email không hợp lệ.");
+                return false;
+            }
+            if (text(binding.edtPass).length() < 12) {
+                showError(binding.edtPass, "Mật khẩu phải có ít nhất 12 ký tự.");
+                return false;
+            }
+        }
         int taxLength = text(binding.edtTaxCode).length();
         if (personType == PersonTypeEnum.BUSINESS && (taxLength < 10 || taxLength > 13)) {
             return invalid(binding.edtTaxCode, R.string.error_input_tax_empty);

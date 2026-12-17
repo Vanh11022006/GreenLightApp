@@ -21,7 +21,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${GREENLIGHT_DB_PASSWORD:-greenlight-demo}
       GREENLIGHT_DEMO_ENABLED: "true"
     ports:
-      - "${GREENLIGHT_PORT:-8080}:8080"
+      - "${GREENLIGHT_BIND_IP:-127.0.0.1}:${GREENLIGHT_PORT:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy

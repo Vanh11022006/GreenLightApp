@@ -90,8 +90,22 @@ public final class RestAPI {
             return http.request(post("mobile/account/login").body(json), ProfileUserModel.class);
         }
 
-        public Single<ResponseBase> verifyOtpForgotPassword(Object json) {
-            return http.request(post("mobile/account/verify_otp_forgotpassword").body(json), ResponseBase.class);
+        public Single<com.greenlightvietnam.greenlight.data.model.base.EmailAuthResponse> verifyOtpForgotPassword(Object json) {
+            return http.request(post("mobile/account/verify_otp_forgotpassword").body(json),
+                    com.greenlightvietnam.greenlight.data.model.base.EmailAuthResponse.class);
+        }
+
+        public Single<com.greenlightvietnam.greenlight.data.model.base.EmailAuthResponse> verifiedEmail(String token) {
+            return http.request(get("mobile/user/verified-email").header("token", token),
+                    com.greenlightvietnam.greenlight.data.model.base.EmailAuthResponse.class);
+        }
+
+        public Single<ResponseBase> requestEmailVerification(String token, Object body) {
+            return http.request(post("mobile/user/verified-email/request").header("token", token).body(body), ResponseBase.class);
+        }
+
+        public Single<ResponseBase> confirmEmailVerification(String token, Object body) {
+            return http.request(post("mobile/user/verified-email/confirm").header("token", token).body(body), ResponseBase.class);
         }
 
         public Single<ResponseBase> changePasswordForgot(Object json) {
@@ -365,6 +379,14 @@ public final class RestAPI {
         public Single<InfoKYCModel> getKycDetails(String token, boolean images) {
             return http.request(get("mobile/user/kyc").header("token", token)
                     .query("details", true).query("images", images), InfoKYCModel.class);
+        }
+
+        public Single<InfoKYCModel> reviewKyc(String token, String phone) {
+            return http.request(get("admin/kyc/{phone}").path("phone", phone).header("token", token), InfoKYCModel.class);
+        }
+
+        public Single<ResponseBase> approveReviewedKyc(String token, String phone) {
+            return http.request(post("admin/kyc/{phone}/approve").path("phone", phone).header("token", token), ResponseBase.class);
         }
 
         public Single<ResponseBase> requestKyc(String token) {

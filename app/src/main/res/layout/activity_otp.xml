@@ -19,7 +19,7 @@
         style="@style/TextGreyDark"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Mã OTP đã được gửi về số điện thoại +84 - 0123523***" />
+        android:text="Nhập mã xác minh gồm 6 số." />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"

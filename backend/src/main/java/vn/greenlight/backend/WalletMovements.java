@@ -1,6 +1,7 @@
 package vn.greenlight.backend;
 
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -14,9 +15,11 @@ class WalletMovements {
     record Receipt(String kind, long amount, UUID withdrawalBankId, long balance) {}
 
     private final JdbcClient db;
+    private final boolean shared;
 
-    WalletMovements(JdbcClient db) {
+    WalletMovements(JdbcClient db, @Value("${greenlight.shared.enabled}") boolean shared) {
         this.db = db;
+        this.shared = shared;
     }
 
     @Transactional
@@ -24,7 +27,7 @@ class WalletMovements {
         require(requestId != null, "Thiếu mã yêu cầu giao dịch.");
         require(amount > 0 && amount <= Integer.MAX_VALUE, "Số tiền không hợp lệ.");
         boolean withdrawal = kind == Kind.WITHDRAWAL;
-        require(withdrawal == (bankId != null), "Thông tin tài khoản ngân hàng không hợp lệ.");
+        require((withdrawal && !shared) == (bankId != null), "Thông tin tài khoản ngân hàng không hợp lệ.");
         long signed = withdrawal ? -amount : amount;
         String id = "wallet-" + phone + "-" + requestId;
         long balance = db.sql("SELECT balance FROM account WHERE phone=? FOR UPDATE").param(phone).query(Long.class).single();
@@ -38,7 +41,7 @@ class WalletMovements {
             }
             return receipt.balance();
         }
-        if (withdrawal) {
+        if (bankId != null) {
             require(db.sql("SELECT EXISTS(SELECT 1 FROM user_bank_account WHERE id=? AND owner=?)")
                     .param(bankId).param(phone).query(Boolean.class).single(), "Tài khoản ngân hàng không thuộc về bạn.");
         }

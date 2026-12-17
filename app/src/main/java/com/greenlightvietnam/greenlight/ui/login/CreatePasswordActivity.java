@@ -74,7 +74,7 @@ public final class CreatePasswordActivity extends BaseActivity<ActivityCreatePas
             return;
         }
         var request = repository.onChangePasswordForgot(getIntent().getStringExtra("account"),
-                getIntent().getStringExtra("otp"), password);
+                getIntent().getStringExtra("otp"), getIntent().getStringExtra("reset_token"), password);
         LifecycleRequests.subscribeUntilDestroy(request, this, LoadingType.SHOW_SHADOW, observer -> {
             observer.onNext(response -> {
                 new UpdateInfoSuccessDialog(VerifyTypeEnum.FORGOT_PASS, () -> {

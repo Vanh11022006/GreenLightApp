@@ -10,6 +10,7 @@ import androidx.core.graphics.ColorUtils;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.card.MaterialCardView;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.model.wallet.SeedOffersModel.Offer;
 import com.greenlightvietnam.greenlight.data.model.wallet.SeedRedemptionRequest;
@@ -29,8 +30,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public final class SeedShopActivity extends BaseActivity<ActivitySeedShopBinding> {
+    public static final String PROJECT_ID = "seed_shop_project_id";
     private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
 
     public SeedShopActivity() {
@@ -40,6 +43,9 @@ public final class SeedShopActivity extends BaseActivity<ActivitySeedShopBinding
     @Override
     public void onCreate() {
         initViewTopBar("Đổi quà", null);
+        if (BuildConfig.SHARED_SERVER) {
+            getBinding().tvSeedShopRate.setText("100 Seed mỗi cây trước giảm. Seed là điểm nội bộ.");
+        }
         getBinding().btnRetryShop.setOnClickListener(view -> load());
         load();
     }
@@ -64,7 +70,9 @@ public final class SeedShopActivity extends BaseActivity<ActivitySeedShopBinding
     private void loadOffers(long balance) {
         LifecycleRequests.subscribeUntilDestroyNotCheckError(getRepository().onSeedOffers(), this, LoadingType.NOT, observer -> {
             observer.onNext(result -> {
-                showOffers(balance, result.data);
+                String project = getIntent().getStringExtra(PROJECT_ID);
+                showOffers(balance, project == null ? result.data
+                        : result.data.stream().filter(offer -> project.equals(offer.projectId)).collect(Collectors.toList()));
             });
             observer.onError((message, code, type) -> {
                 showLoadError(message);
@@ -164,7 +172,8 @@ public final class SeedShopActivity extends BaseActivity<ActivitySeedShopBinding
                 offer.points, UUID.randomUUID().toString());
         var dialog = new AlertDialog.Builder(this).setTitle("Đổi gói cây")
                 .setMessage(offer.project + "\n" + offer.pack + " · " + offer.tree + "\n"
-                        + numbers.format(offer.points) + " Seed · Giá trị " + numbers.format(offer.vnd) + " ₫")
+                        + numbers.format(offer.points) + " Seed"
+                        + (BuildConfig.SHARED_SERVER ? "" : " · Giá trị " + numbers.format(offer.vnd) + " ₫"))
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Đổi quà", null)
                 .show();

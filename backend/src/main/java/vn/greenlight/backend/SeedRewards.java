@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,9 +21,11 @@ class SeedRewards {
                  String tree, int count, long vnd, int points) {}
 
     private final JdbcClient db;
+    private final boolean shared;
 
-    SeedRewards(JdbcClient db) {
+    SeedRewards(JdbcClient db, @Value("${greenlight.shared.enabled}") boolean shared) {
         this.db = db;
+        this.shared = shared;
     }
 
     @Transactional
@@ -78,6 +81,14 @@ class SeedRewards {
         return Math.toIntExact(Math.ceilDiv(vnd, VND_PER_SEED));
     }
 
+    boolean usesInternalPrices() {
+        return shared;
+    }
+
+    int packPoints(int trees, int discount, long vnd) {
+        return shared ? Math.toIntExact(Orders.discountedPrice(100L * trees, discount)) : pointsFor(vnd);
+    }
+
     List<Offer> offers() {
         return db.sql("""
                 SELECT p.id AS project_id,p.title AS project,g.id AS pack_id,g.title AS pack,
@@ -86,9 +97,11 @@ class SeedRewards {
                 WHERE NOT p.hidden AND NOT g.hidden ORDER BY p.title,g.trees,g.id,t.price,t.id
                 """).query((rs, index) -> {
                     int count = rs.getInt("trees");
-                    long vnd = Orders.discountedPrice((long) count * rs.getInt("price"), rs.getInt("sale"));
+                    int discount = rs.getInt("sale");
+                    long vnd = shared ? 0 : Orders.discountedPrice((long) count * rs.getInt("price"), discount);
                     return new Offer(rs.getString("project_id"), rs.getString("project"), rs.getString("pack_id"),
-                            rs.getString("pack"), rs.getString("tree_id"), rs.getString("tree"), count, vnd, pointsFor(vnd));
+                            rs.getString("pack"), rs.getString("tree_id"), rs.getString("tree"), count, vnd,
+                            packPoints(count, discount, vnd));
                 }).list();
     }
 

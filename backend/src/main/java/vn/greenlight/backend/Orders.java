@@ -74,6 +74,11 @@ class Orders {
     @Transactional
     Registration create(Accounts.User user, String projectId, String treeId, Map<String, Integer> quantities,
                         Long expected, GiftDraft gift) {
+        return create(user, projectId, treeId, quantities, expected, gift, null);
+    }
+
+    private Registration create(Accounts.User user, String projectId, String treeId, Map<String, Integer> quantities,
+                                Long expected, GiftDraft gift, Integer seedCost) {
         require(quantities != null && !quantities.isEmpty() && quantities.size() <= 100, "Vui lòng chọn gói cây.");
         if (gift != null) {
             require(!user.phone().equals(gift.recipient()), "Số điện thoại người nhận phải khác số của bạn.");
@@ -94,16 +99,18 @@ class Orders {
             titles.add(pack.title() + " × " + quantity);
             int trees = quantity * pack.trees();
             count += trees;
-            total += discountedPrice((long) trees * tree.price(), pack.sale());
+            if (seedCost == null) total += discountedPrice((long) trees * tree.price(), pack.sale());
         }
         require(total <= Integer.MAX_VALUE && (expected == null || expected == total),
                 "Giá gói đã thay đổi hoặc tổng tiền vượt giới hạn.");
         String id = UUID.randomUUID().toString();
+        Status initialStatus = seedCost == null ? Status.UNPAID : Status.PENDING;
         db.sql("""
-                INSERT INTO registration(id,owner,project_id,project,tree,packs,package_count,count,total)
-                VALUES (?,?,?,?,?,?,?,?,?)
+                INSERT INTO registration(id,owner,project_id,project,tree,packs,package_count,count,total,seed_cost,status)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?)
                 """).param(id).param(user.phone()).param(projectId).param(project.title()).param(tree.name())
-                .param(String.join(", ", titles)).param(selected.size()).param(count).param(total).update();
+                .param(String.join(", ", titles)).param(selected.size()).param(count).param(total)
+                .param(seedCost).param(initialStatus.name()).update();
         if (gift != null) {
             db.sql("INSERT INTO registration_gift(registration_id,recipient,message,send_at) VALUES (?,?,?,?)")
                     .param(id).param(gift.recipient()).param(gift.message()).param(gift.sendAt()).update();
@@ -112,9 +119,9 @@ class Orders {
             var pack = selection.pack();
             db.sql("INSERT INTO registration_pack VALUES (?,?,?,?,?,?,?)")
                     .param(id).param(pack.id()).param(pack.title()).param(selection.quantity())
-                    .param(pack.trees()).param(tree.price()).param(pack.sale()).update();
+                    .param(pack.trees()).param(seedCost == null ? tree.price() : 0).param(pack.sale()).update();
         }
-        audit.record(id, RegistrationAudit.Event.CREATED, user.name(), Status.UNPAID, null, null);
+        audit.record(id, RegistrationAudit.Event.CREATED, user.name(), initialStatus, null, null);
         return find(id, user.phone(), false);
     }
 
@@ -155,12 +162,28 @@ class Orders {
         String entryId = "seed-" + user.phone() + "-" + requestId;
         var previous = seeds.redeemedOrder(user.phone(), entryId);
         if (previous.isPresent()) return own(user.phone(), previous.get());
+        if (seeds.usesInternalPrices()) {
+            catalog.project(projectId, true);
+            var pack = catalog.availablePack(packId, projectId);
+            int points = seeds.packPoints(pack.trees(), pack.sale(), 0);
+            validateRedemption(expectedPoints, balance, points);
+            var order = create(user, projectId, treeId, Map.of(packId, 1), null, null, points);
+            return recordSeedRedemption(user, entryId, balance, order, points);
+        }
         var order = create(user, projectId, treeId, Map.of(packId, 1), null, null);
         int points = SeedRewards.pointsFor(order.total());
-        require(points == expectedPoints, "Giá đổi quà đã thay đổi. Vui lòng tải lại danh sách.");
-        require(balance >= points, "Bạn chưa đủ điểm Seed để đổi gói cây này.");
+        validateRedemption(expectedPoints, balance, points);
         db.sql("UPDATE registration SET seed_cost=?,status='PENDING' WHERE id=?")
                 .param(points).param(order.id()).update();
+        return recordSeedRedemption(user, entryId, balance, order, points);
+    }
+
+    private void validateRedemption(int expectedPoints, long balance, int points) {
+        require(points == expectedPoints, "Giá đổi quà đã thay đổi. Vui lòng tải lại danh sách.");
+        require(balance >= points, "Bạn chưa đủ điểm Seed để đổi gói cây này.");
+    }
+
+    private Registration recordSeedRedemption(Accounts.User user, String entryId, long balance, Registration order, int points) {
         seeds.recordRedemption(user.phone(), entryId, order.id(), points, balance);
         audit.record(order.id(), RegistrationAudit.Event.SEED_REDEEMED, user.name(), Status.PENDING, null, null);
         return own(user.phone(), order.id());

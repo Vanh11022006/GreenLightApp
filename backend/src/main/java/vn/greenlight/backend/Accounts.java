@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import static vn.greenlight.backend.ApiFailure.require;
+import static vn.greenlight.backend.EmailOtps.Purpose.*;
 
 @Service
 class Accounts {
@@ -38,14 +39,22 @@ class Accounts {
 
     private final JdbcClient db;
     private final ReferralRewards rewards;
+    private final EmailOtps emailOtps;
     private final boolean demo;
+    private final boolean shared;
+    private final String demoAdminPassword;
     private final SecureRandom random = new SecureRandom();
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    Accounts(JdbcClient db, ReferralRewards rewards, @Value("${greenlight.demo.enabled}") boolean demo) {
+    Accounts(JdbcClient db, ReferralRewards rewards, EmailOtps emailOtps, @Value("${greenlight.demo.enabled}") boolean demo,
+             @Value("${greenlight.demo.admin-password}") String demoAdminPassword,
+             @Value("${greenlight.shared.enabled}") boolean shared) {
         this.db = db;
         this.rewards = rewards;
+        this.emailOtps = emailOtps;
         this.demo = demo;
+        this.demoAdminPassword = demoAdminPassword;
+        this.shared = shared;
     }
 
     @Transactional
@@ -93,16 +102,37 @@ class Accounts {
         return account;
     }
 
+    User seedUser(String token) {
+        User account = verifiedUser(token);
+        require("user".equals(account.role()), "Đổi gói cây dành cho tài khoản người dùng.");
+        return account;
+    }
+
+    User simulatedWalletUser(String token) {
+        if (shared) {
+            User account = verifiedUser(token);
+            require("user".equals(account.role()), "Ví VNĐ dành cho tài khoản người dùng.");
+            return account;
+        }
+        User account = verifiedUser(token);
+        requireSimulatedPayments();
+        return account;
+    }
+
     @Transactional
-    void register(String phone, String name, String password, String company, String taxCode, String referralCode) {
-        checkDemo();
+    void register(String phone, String name, String password, String company, String taxCode, String referralCode, String email) {
         require(phone.matches("0[0-9]{9}"), "Số điện thoại không hợp lệ.");
         require(!name.isBlank() && name.length() <= 120, "Tên người dùng không hợp lệ.");
         validatePassword(password);
         require(!exists(phone), "Số điện thoại đã được đăng ký.");
+        if (!demo) {
+            require(password.length() >= 12, "Mật khẩu phải có ít nhất 12 ký tự.");
+            email = verifiedEmailCandidate(email);
+        }
         String referrer = referralCode.isEmpty() ? null : db.sql("SELECT phone FROM account WHERE referral_code=?")
                 .param(referralCode.toUpperCase(java.util.Locale.ROOT)).query(String.class).optional()
                 .orElseThrow(() -> new ApiFailure(HttpStatus.BAD_REQUEST, "Mã giới thiệu không hợp lệ."));
+        if (!demo) emailOtps.send(phone, REGISTER, email);
         db.sql("""
                 INSERT INTO otp_challenge(phone,purpose,expires_at,name,password_hash,company,tax_code,referred_by)
                 VALUES (?, 'register', now()+interval '5 minutes', ?, ?, ?, ?, ?)
@@ -112,27 +142,40 @@ class Accounts {
                 """).param(phone).param(name).param(encoder.encode(password)).param(company).param(taxCode).param(referrer).update();
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ApiFailure.class)
     Map<String, Object> confirm(String phone, String otp) {
-        checkCode(phone, "register", otp);
+        String email = null;
+        if (demo) checkCode(phone, "register", otp);
+        else email = emailOtps.verify(phone, REGISTER, otp);
         int added = db.sql("""
-                INSERT INTO account(phone,name,password_hash,role,company,tax_code,referred_by)
-                SELECT phone,name,password_hash,'user',company,tax_code,referred_by
+                INSERT INTO account(phone,name,password_hash,role,company,tax_code,referred_by,balance,email,verified_email)
+                SELECT phone,name,password_hash,'user',company,tax_code,referred_by,?,coalesce(?,''),?
                 FROM otp_challenge WHERE phone=? AND purpose='register'
-                ON CONFLICT (phone) DO NOTHING
-                """).param(phone).update();
-        require(added == 1, "Số điện thoại đã được đăng ký.");
+                ON CONFLICT DO NOTHING
+                """).param(demo ? 10_000_000 : 0).param(email).param(email).param(phone).update();
+        require(added == 1, "Thông tin đã được sử dụng hoặc yêu cầu đã hết hạn.");
+        if (!demo) emailOtps.consume(phone, REGISTER);
         consume(phone, "register");
         return issue(find(phone));
     }
 
-    @Transactional
     void forgot(String phone) {
-        checkDemo();
-        if (!exists(phone)) return;
+        if (!demo) {
+            if (!phone.matches("0[0-9]{9}")) return;
+            var email = db.sql("SELECT verified_email FROM account WHERE phone=? AND role='user' AND verified_email IS NOT NULL")
+                    .param(phone).query(String.class).optional();
+            if (email.isPresent()) {
+                try {
+                    emailOtps.send(phone, RESET, email.get());
+                } catch (ApiFailure ignored) {
+                    // Keep the response identical for every phone, including on cooldown or delivery failure.
+                }
+            }
+            return;
+        }
         db.sql("""
                 INSERT INTO otp_challenge(phone,purpose,expires_at)
-                VALUES (?, 'reset', now()+interval '5 minutes')
+                SELECT phone, 'reset', now()+interval '5 minutes' FROM account WHERE phone=? AND role='user'
                 ON CONFLICT (phone,purpose) DO UPDATE SET expires_at=excluded.expires_at
                 """).param(phone).update();
     }
@@ -140,17 +183,74 @@ class Accounts {
     void checkCode(String phone, String purpose, String otp) {
         checkDemo();
         require(db.sql("""
-                SELECT 1 FROM otp_challenge WHERE phone=? AND purpose=? AND expires_at>now() FOR UPDATE
+                SELECT 1 FROM otp_challenge c WHERE phone=? AND purpose=? AND expires_at>now()
+                    AND (purpose <> 'reset' OR EXISTS (SELECT 1 FROM account a WHERE a.phone=c.phone AND a.role='user'))
+                FOR UPDATE
                 """).param(phone).param(purpose).query(Integer.class).optional().isPresent(),
                 "Mã OTP đã hết hạn. Vui lòng gửi lại mã.");
         require("123456".equals(otp), "Mã OTP chưa đúng. Vui lòng kiểm tra và nhập lại.");
     }
 
-    @Transactional
-    void reset(String phone, String otp, String password) {
+    @Transactional(noRollbackFor = ApiFailure.class)
+    String verifyResetOtp(String phone, String otp) {
+        if (!demo) return emailOtps.grantReset(phone, otp);
         checkCode(phone, "reset", otp);
+        return null;
+    }
+
+    @Transactional
+    void reset(String phone, String otp, String resetToken, String password) {
+        if (demo) checkCode(phone, "reset", otp);
+        else {
+            var email = db.sql("""
+                    SELECT verified_email FROM account WHERE phone=? AND role='user' AND verified_email IS NOT NULL FOR UPDATE
+                    """).param(phone).query(String.class).optional().orElse("");
+            emailOtps.checkReset(phone, resetToken, email);
+            require(password.length() >= 12, "Mật khẩu phải có ít nhất 12 ký tự.");
+        }
         replacePassword(phone, password);
-        consume(phone, "reset");
+        if (demo) consume(phone, "reset");
+        else emailOtps.consume(phone, RESET);
+    }
+
+    String verifiedEmail(String token) {
+        return verifiedEmailByPhone(user(token).phone());
+    }
+
+    private String verifiedEmailByPhone(String phone) {
+        return db.sql("SELECT coalesce(verified_email,'') FROM account WHERE phone=?")
+                .param(phone).query(String.class).single();
+    }
+
+    void sendEmailVerification(String token, String email, String password) {
+        var owner = user(token);
+        require(!demo, "Xác minh email chỉ dùng trên máy chủ đã cấu hình email.");
+        var stored = db.sql("SELECT password_hash FROM account WHERE phone=?").param(owner.phone()).query(String.class).single();
+        require(encoder.matches(password, stored), "Mật khẩu hiện tại không đúng.");
+        emailOtps.send(owner.phone(), VERIFY_EMAIL, verifiedEmailCandidate(email));
+    }
+
+    @Transactional(noRollbackFor = ApiFailure.class)
+    void confirmEmail(String token, String code) {
+        var owner = user(token);
+        require(!demo, "Xác minh email chỉ dùng trên máy chủ đã cấu hình email.");
+        db.sql("SELECT phone FROM account WHERE phone=? FOR UPDATE").param(owner.phone()).query(String.class).single();
+        String email = emailOtps.verify(owner.phone(), VERIFY_EMAIL, code);
+        int updated = db.sql("""
+                UPDATE account SET verified_email=?,email=? WHERE phone=?
+                    AND NOT EXISTS (SELECT 1 FROM account WHERE verified_email=? AND phone<>?)
+                """).param(email).param(email).param(owner.phone()).param(email).param(owner.phone()).update();
+        require(updated == 1, "Email đã được sử dụng.");
+        emailOtps.consume(owner.phone(), VERIFY_EMAIL);
+        emailOtps.consume(owner.phone(), RESET);
+    }
+
+    private String verifiedEmailCandidate(String value) {
+        String email = value.strip().toLowerCase(java.util.Locale.ROOT);
+        require(email.length() <= 254 && email.matches("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+"), "Email không hợp lệ.");
+        require(!db.sql("SELECT EXISTS(SELECT 1 FROM account WHERE verified_email=?)")
+                .param(email).query(Boolean.class).single(), "Email đã được sử dụng.");
+        return email;
     }
 
     @Transactional
@@ -159,7 +259,9 @@ class Accounts {
         String current = db.sql("SELECT password_hash FROM account WHERE phone=? FOR UPDATE")
                 .param(phone).query(String.class).single();
         require(encoder.matches(oldPassword, current), "Mật khẩu hiện tại không đúng.");
+        if (!demo) require(newPassword.length() >= 12, "Mật khẩu phải có ít nhất 12 ký tự.");
         replacePassword(phone, newPassword);
+        if (!demo) emailOtps.consume(phone, RESET);
     }
 
     User updateProfile(String token, String name, String email, String address) {
@@ -181,9 +283,10 @@ class Accounts {
 
     @Transactional
     void submitKyc(String token, KycApplication form) {
-        checkDemo();
         User owner = user(token);
-        require(lockKycUser(owner.phone()) != 1, "Hồ sơ KYC đã được xác minh.");
+        require(demo || !verifiedEmailByPhone(owner.phone()).isEmpty(), "Hãy xác minh email trước khi gửi hồ sơ KYC.");
+        int status = lockKycUser(owner.phone());
+        require(status != 1 && (demo || status != 0), "Hồ sơ KYC đã xác minh hoặc đang chờ duyệt.");
         require(!form.name().isBlank() && form.name().length() <= 120
                         && !form.address().isBlank() && form.address().length() <= 500
                         && form.email().length() <= 254 && form.email().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"),
@@ -258,16 +361,22 @@ class Accounts {
 
     @Transactional
     void approveKyc(String phone) {
-        checkDemo();
         int state = lockKycUser(phone);
         if (state == 1) return;
         require(state == 0, "Tài khoản chưa gửi yêu cầu xác minh KYC.");
-        db.sql("""
+        int updated = db.sql("""
                 UPDATE account a SET name=k.name,email=k.email,address=k.address
                 FROM kyc_application k WHERE a.phone=k.phone AND a.phone=?
                 """).param(phone).update();
+        require(demo || updated == 1, "Tài khoản chưa có hồ sơ giấy tờ để duyệt.");
         db.sql("UPDATE account SET kyc_status=1 WHERE phone=?").param(phone).update();
-        rewards.creditEligible(phone);
+        if (demo) rewards.creditEligible(phone);
+    }
+
+    Map<String, Object> reviewKyc(String phone) {
+        var user = find(phone);
+        require(user.kycStatus() == 0 && "user".equals(user.role()), "Hồ sơ không còn chờ duyệt.");
+        return kycDetails(user, true);
     }
 
     private int lockKycUser(String phone) {
@@ -277,9 +386,47 @@ class Accounts {
 
     void seed(String phone, String name, String email, String role) {
         if (demo && !exists(phone)) {
-            db.sql("INSERT INTO account(phone,name,email,role,password_hash) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING")
-                    .param(phone).param(name).param(email).param(role).param(encoder.encode("123456")).update();
+            String password = "admin".equals(role) ? demoAdminPassword : "123456";
+            validatePassword(password);
+            db.sql("INSERT INTO account(phone,name,email,role,password_hash,balance) VALUES (?,?,?,?,?,10000000) ON CONFLICT DO NOTHING")
+                    .param(phone).param(name).param(email).param(role).param(encoder.encode(password)).update();
         }
+    }
+
+    void bootstrapSharedAdmin(String phone, String password) {
+        require(!demo, "Máy chủ dùng chung phải tắt chế độ demo.");
+        require(phone.matches("0[0-9]{9}") && !phone.equals("0944088601") && !phone.equals("0346578599"),
+                "Cần số điện thoại quản trị riêng cho máy chủ dùng chung.");
+        require(password.length() >= 16 && password.getBytes(StandardCharsets.UTF_8).length <= 72,
+                "Mật khẩu quản trị ban đầu phải có ít nhất 16 ký tự và tối đa 72 byte.");
+        require(!exists("0944088601") && !exists("0346578599"),
+                "Database dùng chung vẫn chứa tài khoản mẫu. Hãy dùng database mới hoặc dữ liệu đã lọc.");
+        if (!exists(phone)) {
+            db.sql("""
+                    INSERT INTO account(phone,name,role,password_hash)
+                    VALUES (?,'Quản trị viên','admin',?) ON CONFLICT (phone) DO NOTHING
+                    """).param(phone).param(encoder.encode(password)).update();
+        }
+        require("admin".equals(find(phone).role()), "Số điện thoại cấu hình đã được dùng cho tài khoản khác.");
+    }
+
+    void provisionSharedUser(String token, String phone, String name, String password) {
+        sharedAdmin(token);
+        require(phone != null && phone.matches("0[0-9]{9}") && !phone.equals("0944088601") && !phone.equals("0346578599"),
+                "Số điện thoại không hợp lệ hoặc thuộc tài khoản mẫu.");
+        require(name != null && !name.isBlank() && name.strip().length() <= 120, "Tên người dùng không hợp lệ.");
+        require(password != null && password.length() >= 16, "Mật khẩu ban đầu phải có ít nhất 16 ký tự.");
+        validatePassword(password);
+        int created = db.sql("""
+                INSERT INTO account(phone,name,role,password_hash)
+                VALUES (?,?,'user',?) ON CONFLICT (phone) DO NOTHING
+                """).param(phone).param(name.strip()).param(encoder.encode(password)).update();
+        require(created == 1, "Số điện thoại đã được sử dụng.");
+    }
+
+    void sharedAdmin(String token) {
+        admin(token);
+        require(shared && !demo, "Chức năng chỉ khả dụng trên máy chủ dùng chung.");
     }
 
     private Map<String, Object> issue(User account) {
@@ -322,6 +469,10 @@ class Accounts {
 
     void checkDemo() {
         if (!demo) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "OTP mô phỏng chưa được bật.");
+    }
+
+    void requireSimulatedPayments() {
+        if (!demo) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "Dịch vụ thanh toán chưa được cấu hình.");
     }
 
     private static ApiFailure expired() {

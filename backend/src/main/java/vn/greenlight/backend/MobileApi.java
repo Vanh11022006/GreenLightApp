@@ -62,7 +62,7 @@ class MobileApi {
         String tax = enterprise ? s(body, "tax_code") : null;
         require(!enterprise || (!company.isBlank() && tax.matches("[0-9]{10,13}")
                 && !s(body, "business_certificate").isBlank()), "Thông tin doanh nghiệp không hợp lệ.");
-        accounts.register(s(body, "account"), s(body, "name"), s(body, "password"), company, tax, s(body, "code_ref"));
+        accounts.register(s(body, "account"), s(body, "name"), s(body, "password"), company, tax, s(body, "code_ref"), s(body, "email"));
         return ok();
     }
 
@@ -74,19 +74,45 @@ class MobileApi {
     @PostMapping("/mobile/account/forgotpassword")
     Map<String, Object> forgot(@RequestBody JsonNode body) {
         accounts.forgot(s(body, "account"));
-        return ok();
+        var result = ok();
+        result.put("msg", "Nếu tài khoản có email đã xác minh, mã sẽ được gửi đến email đó.");
+        return result;
     }
 
     @PostMapping("/mobile/account/verify_otp_forgotpassword")
     Map<String, Object> checkOtp(@RequestBody JsonNode body) {
-        accounts.checkCode(s(body, "account"), "reset", s(body, "otp"));
-        return ok();
+        String token = accounts.verifyResetOtp(s(body, "account"), s(body, "otp"));
+        return token == null ? ok() : ok("reset_token", token);
     }
 
     @PostMapping("/mobile/account/changePasswordForgot")
     Map<String, Object> reset(@RequestBody JsonNode body) {
-        accounts.reset(s(body, "account"), s(body, "otp"), s(body, "password"));
+        accounts.reset(s(body, "account"), s(body, "otp"), s(body, "reset_token"), s(body, "password"));
         return ok();
+    }
+
+    @GetMapping("/mobile/user/verified-email")
+    Map<String, Object> verifiedEmail(@RequestHeader(value = "token", required = false) String token) {
+        return ok("verified_email", maskEmail(accounts.verifiedEmail(token)));
+    }
+
+    @PostMapping("/mobile/user/verified-email/request")
+    Map<String, Object> requestEmail(@RequestHeader(value = "token", required = false) String token,
+                                     @RequestBody JsonNode body) {
+        accounts.sendEmailVerification(token, s(body, "email"), s(body, "password"));
+        return ok();
+    }
+
+    @PostMapping("/mobile/user/verified-email/confirm")
+    Map<String, Object> confirmEmail(@RequestHeader(value = "token", required = false) String token,
+                                     @RequestBody JsonNode body) {
+        accounts.confirmEmail(token, s(body, "otp"));
+        return ok();
+    }
+
+    private static String maskEmail(String email) {
+        int at = email.indexOf('@');
+        return at < 1 ? "" : email.substring(0, 1) + "•••" + email.substring(at);
     }
 
     @PostMapping("/mobile/account/change_password")
@@ -168,6 +194,7 @@ class MobileApi {
     Map<String, Object> create(@RequestHeader(value = "token", required = false) String token,
                                @RequestBody JsonNode body) {
         var owner = accounts.verifiedUser(token);
+        accounts.requireSimulatedPayments();
         JsonNode quantitiesNode = body.path("package_quantities");
         require(quantitiesNode.isObject(), "Vui lòng chọn gói cây.");
         quantitiesNode.elements().forEachRemaining(value ->
@@ -191,7 +218,9 @@ class MobileApi {
 
     @PostMapping("/mobile/transaction/confirm_demo_payment")
     Map<String, Object> pay(@RequestHeader(value = "token", required = false) String token, @RequestParam String id) {
-        return MobilePayloads.payment(orders.pay(accounts.verifiedUser(token), id));
+        var owner = accounts.verifiedUser(token);
+        accounts.requireSimulatedPayments();
+        return MobilePayloads.payment(orders.pay(owner, id));
     }
 
     @GetMapping("/mobile/user/history_invest")

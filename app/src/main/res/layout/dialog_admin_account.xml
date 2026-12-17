@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/sf_pro_display_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="48dp"
+                android:text="@string/admin_account_title"
+                android:textColor="@color/textBlack"
+                android:textSize="22sp" />
+
+            <ImageButton
+                android:id="@+id/adminAccountClose"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/admin_account_close"
+                android:padding="14dp"
+                android:src="@drawable/ic_close"
+                android:tint="@color/textBlueDarkV2" />
+        </FrameLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:cardBackgroundColor="#F0F8ED"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_profile_circle"
+                    android:tint="#286C1D" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/adminAccountName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/sf_pro_display_semibold"
+                        android:textColor="@color/textBlack"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:id="@+id/adminAccountPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/textBlueDarkV2"
+                        android:textDirection="ltr"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/adminAccountDetails"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/sf_pro_display_semibold"
+            android:gravity="start|center_vertical"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:minHeight="52dp"
+            android:paddingHorizontal="14dp"
+            android:text="@string/admin_account_details"
+            android:textAllCaps="false"
+            android:textColor="#286C1D"
+            android:textSize="16sp"
+            app:backgroundTint="#F0F8ED"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_person"
+            app:iconPadding="12dp"
+            app:iconSize="22dp"
+            app:iconTint="#286C1D"
+            app:strokeColor="#DBEDD7" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/adminAccountCreateUser"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="Tạo tài khoản thành viên"
+            android:textAllCaps="false"
+            android:visibility="gone"
+            app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/adminAccountLogout"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/sf_pro_display_semibold"
+            android:gravity="start|center_vertical"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:minHeight="52dp"
+            android:paddingHorizontal="14dp"
+            android:text="@string/admin_account_logout"
+            android:textAllCaps="false"
+            android:textColor="#9C343B"
+            android:textSize="16sp"
+            app:backgroundTint="#FFF5F4"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_logout"
+            app:iconPadding="12dp"
+            app:iconSize="22dp"
+            app:iconTint="#9C343B"
+            app:strokeColor="#F4DEDE" />
+    </LinearLayout>
+</ScrollView>

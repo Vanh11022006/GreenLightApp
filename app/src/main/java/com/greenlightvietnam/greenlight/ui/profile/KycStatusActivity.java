@@ -1,6 +1,7 @@
 package com.greenlightvietnam.greenlight.ui.profile;
 
 import android.content.Intent;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
 import com.greenlightvietnam.greenlight.data.rest.exception.LifecycleRequests;
 import com.greenlightvietnam.greenlight.ui.demo.DemoFormActivity;
@@ -38,20 +39,33 @@ public final class KycStatusActivity extends DemoFormActivity {
                 action("Xem thông tin KYC", false, () -> openForm(false));
             }
             case 0 -> {
-                section("Đang chờ duyệt", "Yêu cầu KYC mô phỏng đã gửi đến Admin.");
-                action("Điền thông tin KYC", () -> openForm(true));
+                section("Đang chờ duyệt", "Hồ sơ KYC đã được gửi đến Admin.");
+                action(BuildConfig.SHARED_SERVER ? "Xem hồ sơ" : "Điền thông tin KYC",
+                        () -> openForm(!BuildConfig.SHARED_SERVER));
                 action("Cập nhật trạng thái", false, this::loadStatus);
             }
             default -> {
                 section("Chưa xác minh");
                 action("Điền thông tin KYC", () -> openForm(true));
-                action("Gửi yêu cầu mô phỏng", false, this::requestVerification);
+                if (!BuildConfig.SHARED_SERVER) action("Gửi yêu cầu mô phỏng", false, this::requestVerification);
             }
         }
     }
 
     private void openForm(boolean editable) {
-        startActivity(new Intent(this, AccountInformationActivity.class).putExtra("isEditInfo", editable));
+        if (!BuildConfig.SHARED_SERVER || !editable) {
+            startActivity(new Intent(this, AccountInformationActivity.class).putExtra("isEditInfo", editable));
+            return;
+        }
+        LifecycleRequests.subscribeUntilDestroy(repository.verifiedEmail(), this, LoadingType.SHOW_SHADOW, observer -> {
+            observer.onNext(result -> {
+                if (result.verified_email != null && !result.verified_email.isEmpty()) {
+                    startActivity(new Intent(this, AccountInformationActivity.class).putExtra("isEditInfo", true));
+                } else {
+                    startActivity(new Intent(this, EmailVerificationActivity.class));
+                }
+            });
+        });
     }
 
     private void requestVerification() {

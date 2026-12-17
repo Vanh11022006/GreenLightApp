@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.text.HtmlCompat;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.rest.DemoStore;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
@@ -34,7 +35,9 @@ public final class OTPActivity extends BaseActivity<ActivityOtpBinding> {
         if (account == null) account = "";
         binding.include.btnBack.setOnClickListener(view -> finish());
         binding.include.tvCategory.setText(R.string.verify_otp);
-        binding.tvNotifyOtpSendInfo.setText(HtmlCompat.fromHtml(
+        if (BuildConfig.SHARED_SERVER) {
+            binding.tvNotifyOtpSendInfo.setText("Nếu tài khoản có email đã xác minh, mã sẽ được gửi đến email đó.");
+        } else binding.tvNotifyOtpSendInfo.setText(HtmlCompat.fromHtml(
                 "Số điện thoại: " + maskedOtpPhone(account) + "<br>Mã thử nghiệm: <b>" + DemoStore.OTP + "</b>",
                 HtmlCompat.FROM_HTML_MODE_LEGACY));
         binding.tvErrorOtp.setVisibility(View.GONE);
@@ -80,7 +83,7 @@ public final class OTPActivity extends BaseActivity<ActivityOtpBinding> {
         binding.btnRefreshOtp.setEnabled(false);
         timer = new CountDownTimer(300_000, 1_000) {
             @Override public void onTick(long remaining) {
-                binding.btnRefreshOtp.setText(otpTimeRemaining(remaining));
+                showOtpTimer(binding.btnRefreshOtp, remaining);
             }
             @Override public void onFinish() {
                 binding.btnRefreshOtp.setEnabled(true);
@@ -95,8 +98,15 @@ public final class OTPActivity extends BaseActivity<ActivityOtpBinding> {
         LifecycleRequests.subscribeUntilDestroyNotCheckError(repository.onVerifyOtpForgotPassword(account, code), this,
                 LoadingType.NOT, observer -> {
                     observer.onNext(response -> {
-                        createPassword.launch(new Intent(this, CreatePasswordActivity.class)
-                                .putExtra("account", account).putExtra("otp", code));
+                        if (BuildConfig.SHARED_SERVER && response.reset_token == null) {
+                            binding.tvErrorOtp.setText("Máy chủ chưa hỗ trợ đặt lại mật khẩu qua email.");
+                            binding.tvErrorOtp.setVisibility(View.VISIBLE);
+                            return;
+                        }
+                        var intent = new Intent(this, CreatePasswordActivity.class).putExtra("account", account);
+                        if (response.reset_token != null) intent.putExtra("reset_token", response.reset_token);
+                        else intent.putExtra("otp", code);
+                        createPassword.launch(intent);
                     });
                     observer.onError((message, status, type) -> {
                         binding.tvErrorOtp.setText(message);
@@ -120,5 +130,11 @@ public final class OTPActivity extends BaseActivity<ActivityOtpBinding> {
     public static String otpTimeRemaining(long millis) {
         long seconds = (millis + 999) / 1000;
         return String.format(Locale.ROOT, "Mã còn %02d:%02d", seconds / 60, seconds % 60);
+    }
+
+    static void showOtpTimer(TextView button, long remaining) {
+        boolean resend = BuildConfig.SHARED_SERVER && remaining <= 240_000;
+        button.setEnabled(resend);
+        button.setText(resend ? "Gửi lại mã · " + otpTimeRemaining(remaining) : otpTimeRemaining(remaining));
     }
 }

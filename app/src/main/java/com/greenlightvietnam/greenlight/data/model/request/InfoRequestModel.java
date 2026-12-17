@@ -5,6 +5,8 @@ public final class InfoRequestModel {
     public String code_ref = "";
     public String name = "";
     public String otp = "";
+    public String email = "";
+    public String reset_token = "";
     public String password = "";
     public String refresh_token = "";
     public String company = "";

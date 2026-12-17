@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.rest.RestAPI;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
@@ -49,7 +50,7 @@ public final class WalletFragment extends BaseFragment<FragmentWalletBinding> {
         binding.vpManager.setAdapter(adapter);
         binding.tlManager.setupWithViewPager(binding.vpManager);
         binding.vpManager.setOffscreenPageLimit(3);
-        binding.vpManager.setCurrentItem(1);
+        binding.vpManager.setCurrentItem(BuildConfig.SHARED_SERVER ? 0 : 1);
         binding.btnVNDWallet.setOnClickListener(button -> showWalletInfo());
         binding.btnSeedPointWallet.setOnClickListener(button -> SeedNavigation.open(this, SeedRewardsActivity.class));
         binding.btnDepositMoney.setOnClickListener(button -> openWalletAction(this::showDeposit));
@@ -57,6 +58,9 @@ public final class WalletFragment extends BaseFragment<FragmentWalletBinding> {
                 () -> startActivity(new Intent(requireContext(), WithdrawMoneyActivity.class))));
         binding.btnManageBankAccounts.setOnClickListener(button -> openWalletAction(
                 () -> startActivity(new Intent(requireContext(), BankLinkActivity.class))));
+        if (BuildConfig.SHARED_SERVER) {
+            binding.btnManageBankAccounts.setVisibility(View.GONE);
+        }
     }
 
     private void openWalletAction(Runnable action) {
@@ -73,6 +77,7 @@ public final class WalletFragment extends BaseFragment<FragmentWalletBinding> {
 
     private void showDeposit() {
         var form = DialogWalletDepositBinding.inflate(getLayoutInflater());
+        if (BuildConfig.SHARED_SERVER) form.depositRecipient.setVisibility(View.GONE);
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         dialog.setContentView(form.getRoot());
         dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);

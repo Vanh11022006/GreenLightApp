@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 class AdminApi {
     record Decision(Orders.Status status, String reason) {}
     record Reply(String reply) {}
+    record NewAccount(String phone, String name, String password) {}
+    record NewTree(String name, String description) {}
     record CompletionDate(LocalDate completedOn, String source) {}
     record AuditResult(List<RegistrationAudit.Entry> data, LocalDate completionDateMin) {}
     private final Accounts accounts;
@@ -28,6 +30,19 @@ class AdminApi {
         this.feedback = feedback;
         this.audit = audit;
         this.db = db;
+    }
+
+    @PostMapping("/accounts")
+    Map<String, Object> createAccount(@RequestHeader(value = "token", required = false) String token,
+                                      @RequestBody NewAccount request) {
+        accounts.provisionSharedUser(token, request.phone(), request.name(), request.password());
+        return MobilePayloads.ok(Map.of());
+    }
+
+    @PostMapping("/trees")
+    Catalog.Tree addTree(@RequestHeader(value = "token", required = false) String token, @RequestBody NewTree request) {
+        accounts.sharedAdmin(token);
+        return catalog.addSharedTree(request.name(), request.description());
     }
 
     @GetMapping("/registrations")
@@ -97,6 +112,14 @@ class AdminApi {
         accounts.admin(token);
         accounts.approveKyc(phone);
         return MobilePayloads.ok(Map.of());
+    }
+
+    @GetMapping("/kyc/{phone}")
+    org.springframework.http.ResponseEntity<Map<String, Object>> reviewKyc(
+            @RequestHeader(value = "token", required = false) String token, @PathVariable String phone) {
+        accounts.admin(token);
+        return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(MobilePayloads.ok(Map.of("info", accounts.reviewKyc(phone))));
     }
 
     @PutMapping("/projects")

@@ -39,7 +39,7 @@ class SeedApi {
     @PostMapping("/seed/redeem")
     Map<String, Object> redeem(@RequestHeader(value = "token", required = false) String token,
                               @RequestBody Redemption request) {
-        var user = accounts.verifiedUser(token);
+        var user = accounts.seedUser(token);
         ApiFailure.require(request.projectId() != null && request.packId() != null && request.treeId() != null,
                 "Vui lòng chọn gói và loài cây.");
         var order = orders.redeem(user, request.projectId(), request.packId(), request.treeId(),

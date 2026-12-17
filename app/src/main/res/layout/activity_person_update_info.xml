@@ -265,6 +265,15 @@
                 app:fieldType="phone" />
 
 
+            <com.greenlightvietnam.greenlight.ui.base.FormField
+                android:id="@+id/edtEmail"
+                style="@style/EdtInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:hint="Email nhận mã xác minh"
+                app:fieldType="email" />
+
             <LinearLayout
                 android:id="@+id/viewTax"
                 android:layout_width="match_parent"
@@ -576,7 +585,7 @@
             style="@style/TextGreyDark"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mã OTP đã được gửi về số điện thoại +84 - 0123523***" />
+            android:text="Nhập mã xác minh gồm 6 số." />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="wrap_content"

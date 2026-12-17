@@ -8,6 +8,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.greenlightvietnam.greenlight.R;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.data.model.profile.ForestModel;
 import com.greenlightvietnam.greenlight.data.model.profile.ForestProject;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
@@ -81,6 +82,10 @@ public final class MyForestActivity extends BaseActivity<ActivityMyForestBinding
     }
 
     private void showSummary(ForestModel.ProfitSummary profit, boolean empty) {
+        if (BuildConfig.SHARED_SERVER) {
+            ((View) binding.tvForestProfitAmount.getParent()).setVisibility(View.GONE);
+            return;
+        }
         binding.tvForestProfitAmount.setVisibility(profit != null && profit.countedOrders > 0 ? View.VISIBLE : View.GONE);
         binding.tvForestProfitAmount.setText(money(profit == null ? 0 : profit.total));
         if (empty) binding.tvForestProfitNote.setText(R.string.forest_no_completed);

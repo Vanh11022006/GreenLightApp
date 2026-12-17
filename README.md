@@ -4,6 +4,8 @@
 
 **Phạm vi đồ án** gồm trồng cây, thanh toán, hoàn tiền, KYC, chứng chỉ, Seed và lợi nhuận mô phỏng. Khi demo, dùng tài khoản và dữ liệu mẫu.
 
+**Bản dùng chung** chạy trên PostgreSQL mới. Admin tự tạo thành viên và danh mục. Thành viên điểm danh, đổi gói cây bằng Seed và có thể nạp/rút VNĐ mô phỏng trong ví. Mọi thiết bị cài bản này dùng chung API HTTPS và dữ liệu máy chủ. Xem [hướng dẫn chạy bản dùng chung](backend/README.md#chạy-bản-dùng-chung-trên-vps).
+
 - [Công nghệ và cấu trúc](#1-công-nghệ-và-cấu-trúc)
 - [Cài đặt, triển khai và build APK](#2-cài-đặt-triển-khai-và-build-apk)
 - [Tài khoản demo và quyền](#3-tài-khoản-demo-và-quyền)
@@ -81,6 +83,8 @@ Invoke-RestMethod http://localhost:8080/api/health
 
 API dùng cổng **8080** mặc định. Kết quả health thành công có `database: true` và `error: false`. PostgreSQL dùng cổng **5433** trên máy chủ và cổng **5432** trong mạng Docker. Docker Compose bật tài khoản và OTP mẫu. Flyway tự áp dụng các migration đang có trong backend.
 
+Compose mặc định mở API tại `127.0.0.1`. Mục 2.5 hướng dẫn kết nối điện thoại thật qua USB hoặc mở API trên địa chỉ Wi‑Fi nội bộ khi cần demo nhiều máy.
+
 ```powershell
 # Xem log API
 docker compose -f .\backend\compose.yaml logs --tail 100 api
@@ -113,10 +117,11 @@ Tạo hoặc sửa `greenlight.local.properties` tại gốc dự án. Địa ch
 | Thiết bị | Ví dụ giá trị `greenlightBackendUrl` |
 | --- | --- |
 | Android Emulator của Android Studio | `http://10.0.2.2:8080/api/` |
-| Điện thoại thật cùng mạng với máy chạy backend | `http://192.168.1.25:8080/api/` |
+| Điện thoại thật qua Wi‑Fi | `http://192.168.1.25:8080/api/`, xem mục 2.5 |
+| Điện thoại thật qua USB | `http://127.0.0.1:8080/api/`, dùng `adb reverse` theo mục 2.5 |
 | Chạy cục bộ | Đặt giá trị rỗng hoặc bỏ thuộc tính |
 
-Với điện thoại thật, thay `192.168.1.25` bằng IP LAN của máy chạy API. Kiểm tra `http://<IP-LAN>:8080/api/health` mở được từ điện thoại. Hai máy dùng cùng địa chỉ backend khi demo đồng bộ. Bản debug chấp nhận HTTP hoặc HTTPS. Build release báo lỗi nếu cấu hình URL HTTP. Dùng HTTPS cho release kết nối server. URL rỗng bật chế độ cục bộ ở cả hai bản.
+Bản debug thông thường chấp nhận HTTP hoặc HTTPS, URL rỗng bật chế độ cục bộ. Bản release và bản debug với `-PgreenlightSharedBuild=true` yêu cầu URL HTTPS của máy chủ dùng chung.
 
 Ví dụ file khi dùng máy ảo.
 
@@ -148,6 +153,30 @@ adb -d install -r .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
 Dùng `adb -d` khi kết nối đúng một điện thoại thật. Với nhiều thiết bị, dùng `adb -s <serial> install -r ...`. Hai bản APK dùng địa chỉ backend khác nhau cần được build và lưu riêng nếu muốn cài cho cả emulator và điện thoại thật.
+
+### 2.5 Demo trên điện thoại thật
+
+**USB** dùng được khi Wi‑Fi lớp học chặn kết nối giữa các thiết bị. Để Docker chạy với địa chỉ mặc định `127.0.0.1`. Cắm điện thoại Android 9 trở lên bằng cáp có truyền dữ liệu, bật **USB debugging** và chấp nhận yêu cầu trên điện thoại. Chạy từ thư mục gốc của dự án.
+
+```powershell
+.\tools\build-phone-demo.ps1
+adb -d reverse tcp:8080 tcp:8080
+adb -d install -r .\build\phone-demo\GreenLight-USB.apk
+```
+
+Giữ cáp khi demo và chạy lại `adb reverse` nếu kết nối lại. Khi đổi cổng API, truyền `-Port` cho script và đổi cả hai cổng trong lệnh `adb reverse`.
+
+**Wi‑Fi** phù hợp để chạy hai điện thoại cùng lúc. Dùng `ipconfig` để lấy IPv4 của adapter Wi‑Fi, thay IP ví dụ và dùng đúng tên nhóm Docker hiện có.
+
+```powershell
+$env:GREENLIGHT_BIND_IP = '192.168.1.25'
+docker compose -p greenlight -f .\backend\compose.yaml up --build -d api
+.\tools\build-phone-demo.ps1 -LanIp $env:GREENLIGHT_BIND_IP
+```
+
+Trên điện thoại cùng Wi‑Fi, mở `http://192.168.1.25:8080/api/health` với IP đã chọn. Nếu thấy `database: true`, chép và cài `build/phone-demo/GreenLight-WiFi.apk` trên điện thoại. Nếu chỉ máy tính mở được địa chỉ đó, kiểm tra tường lửa và việc Wi‑Fi có cho các thiết bị kết nối với nhau hay không. Demo dùng tài khoản mẫu và dữ liệu mẫu.
+
+Sau buổi demo Wi‑Fi, đưa API về địa chỉ mặc định bằng cách xóa biến `GREENLIGHT_BIND_IP` trong PowerShell và chạy lại Compose cho dịch vụ `api` với cùng tên nhóm. Kết quả trên điện thoại thật có thể ghi lại bằng một lượt User đăng nhập, gửi đơn và Admin thấy đơn trên cùng backend.
 
 ## 3. Tài khoản demo và quyền
 

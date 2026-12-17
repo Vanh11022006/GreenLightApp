@@ -1,0 +1,20 @@
+# Combine with compose.yaml for a shared server on a Linux VPS.
+services:
+  db:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${GREENLIGHT_DB_PASSWORD:?Set GREENLIGHT_DB_PASSWORD in backend/.env}
+  api:
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:8080:8080"
+    environment:
+      SPRING_DATASOURCE_PASSWORD: ${GREENLIGHT_DB_PASSWORD:?Set GREENLIGHT_DB_PASSWORD in backend/.env}
+      GREENLIGHT_DEMO_ENABLED: "false"
+      GREENLIGHT_SHARED_ENABLED: "true"
+      GREENLIGHT_ADMIN_PHONE: ${GREENLIGHT_ADMIN_PHONE:?Set GREENLIGHT_ADMIN_PHONE in backend/.env}
+      GREENLIGHT_ADMIN_PASSWORD: ${GREENLIGHT_ADMIN_PASSWORD:?Set GREENLIGHT_ADMIN_PASSWORD in backend/.env}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-greenlightapp.service@gmail.com}
+      GREENLIGHT_OTP_SECRET: ${GREENLIGHT_OTP_SECRET:-}

@@ -20,11 +20,20 @@ class Catalog implements ApplicationRunner {
     private final JdbcClient db;
     private final Accounts accounts;
     private final boolean demo;
+    private final boolean shared;
+    private final String adminPhone;
+    private final String adminPassword;
 
-    Catalog(JdbcClient db, Accounts accounts, @Value("${greenlight.demo.enabled}") boolean demo) {
+    Catalog(JdbcClient db, Accounts accounts, @Value("${greenlight.demo.enabled}") boolean demo,
+            @Value("${greenlight.shared.enabled}") boolean shared,
+            @Value("${greenlight.shared.admin-phone}") String adminPhone,
+            @Value("${greenlight.shared.admin-password}") String adminPassword) {
         this.db = db;
         this.accounts = accounts;
         this.demo = demo;
+        this.shared = shared;
+        this.adminPhone = adminPhone;
+        this.adminPassword = adminPassword;
     }
 
     List<Project> projects(boolean includeHidden) {
@@ -100,6 +109,10 @@ class Catalog implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (shared) {
+            accounts.bootstrapSharedAdmin(adminPhone, adminPassword);
+            return;
+        }
         if (!demo) return;
         accounts.seed("0944088601", "Admin Test", "admin@greenlight.vn", "admin");
         accounts.seed("0346578599", "Người dùng mẫu", "", "user");
@@ -129,6 +142,14 @@ class Catalog implements ApplicationRunner {
     private void seedTree(String id, String name, int price, String description) {
         db.sql("INSERT INTO tree_species VALUES (?,?,?,?) ON CONFLICT DO NOTHING")
                 .param(id).param(name).param(price).param(description).update();
+    }
+
+    Tree addSharedTree(String name, String description) {
+        require(hasText(name, 120) && description != null && description.length() <= 1000,
+                "Thông tin loài cây không hợp lệ.");
+        var tree = new Tree(java.util.UUID.randomUUID().toString(), name.strip(), 0, description.strip());
+        seedTree(tree.id(), tree.name(), tree.price(), tree.description());
+        return tree;
     }
 
     private static boolean hasText(String value, int limit) {

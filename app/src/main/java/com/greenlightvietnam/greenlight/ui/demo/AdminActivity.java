@@ -21,8 +21,11 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.graphics.ColorUtils;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.data.rest.AdminCatalog;
@@ -39,8 +42,10 @@ import com.greenlightvietnam.greenlight.data.rest.DemoStore.Status;
 import com.greenlightvietnam.greenlight.data.rest.RegistrationAuditEntry;
 import com.greenlightvietnam.greenlight.data.rest.RegistrationEvent;
 import com.greenlightvietnam.greenlight.data.rest.RestAPI;
+import com.greenlightvietnam.greenlight.databinding.DialogAdminAccountBinding;
 import com.greenlightvietnam.greenlight.ui.base.AppLayerManager;
 import com.greenlightvietnam.greenlight.ui.login.LogoutConfirmation;
+import com.greenlightvietnam.greenlight.ui.profile.AccountInformationActivity;
 import com.greenlightvietnam.greenlight.ui.profile.OrderFeedbackPanel;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -120,6 +125,10 @@ public class AdminActivity extends DemoFormActivity {
     private Disposable request;
     private Disposable auditRequest;
     private AdminRemoteApi remote;
+    private final androidx.activity.result.ActivityResultLauncher<Intent> kycReview = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && tab == Tab.KYC) showTab();
+            });
     private int ink, muted, primary, border, white, paleGreen;
 
     @Override
@@ -433,6 +442,11 @@ public class AdminActivity extends DemoFormActivity {
             if (requests.isEmpty()) label("Không có yêu cầu KYC chờ duyệt.", rows);
             for (var item : requests) {
                 LinearLayout card = section(item.name, item.phone, rows);
+                if (BuildConfig.SHARED_SERVER) {
+                    action("Xem hồ sơ KYC", card, () -> kycReview.launch(new Intent(this, AccountInformationActivity.class)
+                            .putExtra(AccountInformationActivity.REVIEW_PHONE, item.phone)));
+                    continue;
+                }
                 action("Duyệt KYC", card, () -> new AlertDialog.Builder(this)
                         .setTitle("Duyệt KYC mô phỏng").setMessage(item.name + " · " + item.phone)
                         .setNegativeButton("Hủy", null).setPositiveButton("Xác nhận", (dialog, which) ->
@@ -638,6 +652,7 @@ public class AdminActivity extends DemoFormActivity {
 
     private void showProjects() {
         action("Thêm dự án", () -> editProject(null));
+        if (BuildConfig.SHARED_SERVER) action("Thêm loài cây", this::addTree);
         var counts = catalogData.packs.stream().collect(Collectors.groupingBy(pack -> pack.projectId, Collectors.counting()));
         for (Project project : catalogData.projects) {
             String state = project.hidden ? "Đã ẩn" : "Đang mở";
@@ -648,6 +663,14 @@ public class AdminActivity extends DemoFormActivity {
             action(project.hidden ? "Hiện dự án" : "Ẩn dự án", card, false,
                     () -> saveProject(project.withHidden(!project.hidden)));
         }
+    }
+
+    private void addTree() {
+        screen("Thêm loài cây", this::showTab);
+        EditText name = input("Tên loài", "");
+        EditText description = input("Mô tả", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        action("Lưu loài cây", () -> fetch(
+                adminApi().createTree(getToken(), value(name), value(description)), ignored -> refreshTab()));
     }
 
     private void editProject(Project project) {
@@ -692,6 +715,7 @@ public class AdminActivity extends DemoFormActivity {
 
     private void addPackPrices(LinearLayout card, Pack pack) {
         label(priceRange(pack.trees, pack.sale), card);
+        if (BuildConfig.SHARED_SERVER) return;
         LinearLayout table = column();
         table.setVisibility(View.GONE);
         TextView toggle = text("Xem giá theo loài ▾", 14, primary, true);
@@ -724,7 +748,8 @@ public class AdminActivity extends DemoFormActivity {
             table.setVisibility(View.GONE);
             if (count < 1 || count > 100 || discount < 0 || discount > 99) {
                 summary.setText("Nhập số cây từ 1–100 và mức giảm từ 0–99%.");
-            } else if (treePrices.isEmpty()) summary.setText("Không tải được giá theo loài.");
+            } else if (BuildConfig.SHARED_SERVER) summary.setText(priceRange(count, discount));
+            else if (treePrices.isEmpty()) summary.setText("Không tải được giá theo loài.");
             else {
                 renderPriceTable(table, count, discount);
                 table.setVisibility(View.VISIBLE);
@@ -742,6 +767,9 @@ public class AdminActivity extends DemoFormActivity {
     }
 
     private String priceRange(int trees, int discount) {
+        if (BuildConfig.SHARED_SERVER) {
+            return "Điểm sau giảm: " + money.format(discountedTreePackPrice(100, trees, discount)) + " Seed/gói";
+        }
         long min = discountedTreePackPrice(treePrices.get(0).price, trees, discount);
         long max = discountedTreePackPrice(treePrices.get(treePrices.size() - 1).price, trees, discount);
         return "Giá sau giảm: " + money.format(min) + (min == max ? "" : "–" + money.format(max)) + " ₫/gói";
@@ -785,12 +813,47 @@ public class AdminActivity extends DemoFormActivity {
     }
 
     private void showAccount() {
-        new AlertDialog.Builder(this).setTitle("Tài khoản")
-                .setMessage(AppLayerManager.getInstance().profileUser.user.name)
-                .setPositiveButton("Đăng xuất", (dialog, which) -> LogoutConfirmation.show(this))
-                .setNeutralButton("Thông tin tài khoản", (dialog, which) ->
-                        startActivity(new Intent(this, EditProfileActivity.class)))
-                .setNegativeButton("Đóng", null).show();
+        var user = AppLayerManager.getInstance().profileUser.user;
+        var content = DialogAdminAccountBinding.inflate(getLayoutInflater());
+        content.adminAccountName.setText(user.name == null || user.name.isBlank()
+                ? getString(R.string.admin_account_role) : user.name);
+        content.adminAccountPhone.setText(user.phone);
+        content.adminAccountPhone.setVisibility(user.phone == null || user.phone.isBlank() ? View.GONE : View.VISIBLE);
+
+        var dialog = new MaterialAlertDialogBuilder(this)
+                .setBackground(rounded(white, 24, null))
+                .setView(content.getRoot())
+                .create();
+        content.adminAccountClose.setOnClickListener(view -> dialog.dismiss());
+        if (BuildConfig.SHARED_SERVER) {
+            content.adminAccountCreateUser.setVisibility(View.VISIBLE);
+            content.adminAccountCreateUser.setOnClickListener(view -> {
+                dialog.dismiss();
+                addMember();
+            });
+        }
+        content.adminAccountDetails.setOnClickListener(view -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, EditProfileActivity.class));
+        });
+        content.adminAccountLogout.setOnClickListener(view -> {
+            dialog.dismiss();
+            LogoutConfirmation.show(this);
+        });
+        dialog.show();
+    }
+
+    private void addMember() {
+        screen("Tạo tài khoản thành viên", this::showTab);
+        EditText phone = input("Số điện thoại", "", InputType.TYPE_CLASS_PHONE);
+        EditText name = input("Họ và tên", "");
+        EditText password = input("Mật khẩu ban đầu (ít nhất 16 ký tự)", "",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        action("Tạo tài khoản", () -> fetch(adminApi().createAccount(getToken(), value(phone), value(name),
+                password.getText().toString()), ignored -> {
+            toast("Đã tạo tài khoản. Thành viên có thể đăng nhập và đổi mật khẩu trong app.");
+            showTab();
+        }));
     }
 
     private Tone tone(Status status) {

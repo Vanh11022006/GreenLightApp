@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.Toast;
 import androidx.fragment.app.Fragment;
+import com.greenlightvietnam.greenlight.BuildConfig;
 import com.greenlightvietnam.greenlight.R;
 import com.greenlightvietnam.greenlight.databinding.ActivityMainBinding;
 import com.greenlightvietnam.greenlight.ui.base.AppLayerManager;
@@ -16,6 +17,7 @@ import com.greenlightvietnam.greenlight.ui.home.spread.SpreadActivity;
 import com.greenlightvietnam.greenlight.ui.profile.ProfileFragment;
 import com.greenlightvietnam.greenlight.ui.tree.TreeFragment;
 import com.greenlightvietnam.greenlight.ui.wallet.WalletFragment;
+import com.greenlightvietnam.greenlight.ui.wallet.SeedShopActivity;
 import com.greenlightvietnam.greenlight.utils.constant.Defaults;
 import com.greenlightvietnam.greenlight.utils.custom.ButtonBottomBar;
 import com.greenlightvietnam.greenlight.utils.sharePreferences.SPKeyEnum;
@@ -47,11 +49,16 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> {
             tab.setOnClickListener(view -> clickBtnBottomBar(view.getId()));
         }
         binding.btnQrcode.setOnClickListener(view -> startActivity(new Intent(this, SpreadActivity.class)));
+        if (BuildConfig.SHARED_SERVER) binding.btnQrcode.setVisibility(View.GONE);
         showFragment(new HomeFragment());
     }
 
     public void clickBtnBottomBar(int id) {
         if (tabs == null) return;
+        if (BuildConfig.SHARED_SERVER && id == R.id.btnTree) {
+            startActivity(new Intent(this, SeedShopActivity.class));
+            return;
+        }
         for (ButtonBottomBar tab : tabs) {
             if (tab.getId() == id) {
                 tab.setButtonActive();

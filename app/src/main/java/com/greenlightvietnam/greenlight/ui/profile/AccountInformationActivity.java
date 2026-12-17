@@ -47,6 +47,8 @@ import org.greenrobot.eventbus.ThreadMode;
 import static com.greenlightvietnam.greenlight.data.rest.exception.LifecycleRequests.subscribeUntilDestroy;
 
 public final class AccountInformationActivity extends BaseActivity<ActivityAccountInformationBinding> {
+    public static final String REVIEW_PHONE = "review_kyc_phone";
+    private String reviewPhone;
     private int sex = -1;
     private boolean editable;
     private String frontUrl = "";
@@ -60,12 +62,13 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
 
     @Override
     public void onCreate() {
-        initViewTopBar("Thông tin tài khoản");
+        reviewPhone = getIntent().getStringExtra(REVIEW_PHONE);
+        initViewTopBar(reviewPhone == null ? "Thông tin tài khoản" : "Hồ sơ chờ duyệt KYC");
         if (savedInstanceState != null) {
             String capture = savedInstanceState.getString("kyc_camera_file");
             if (capture != null) pendingCamera = new File(cameraDirectory(), capture);
         }
-        editable = getIntent().getBooleanExtra("isEditInfo", false);
+        editable = reviewPhone == null && getIntent().getBooleanExtra("isEditInfo", false);
         binding.viewTax.setVisibility(View.GONE);
         binding.viewCompany.setVisibility(View.GONE);
         disable(binding.edtPhone);
@@ -76,6 +79,7 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
             disable(binding.edtName);
         }
         binding.btnUpdateAvatar.setOnClickListener(view -> chooseImage(Defaults.RESULT_IMAGE_AVATAR));
+        if (reviewPhone != null) binding.btnUpdateAvatar.setVisibility(View.GONE);
         binding.btnCancel.setOnClickListener(view -> finish());
         if (!EventBus.getDefault().isRegistered(this)) EventBus.getDefault().register(this);
         loadInfo();
@@ -288,7 +292,8 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     }
 
     private void loadInfo() {
-        subscribeUntilDestroy(repository.getKycDetails(true), this, LoadingType.SHOW_SHADOW, observer -> {
+        var request = reviewPhone == null ? repository.getKycDetails(true) : repository.reviewKyc(reviewPhone);
+        subscribeUntilDestroy(request, this, LoadingType.SHOW_SHADOW, observer -> {
             observer.onNext(result -> {
                 ProfileUserModel.User profile = AppLayerManager.getInstance().profileUser.user;
                 if (result.info.status == 1) editable = false;
@@ -297,9 +302,26 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
                     binding.viewBtn.setVisibility(View.INVISIBLE);
                     disableFields();
                 }
+                if (reviewPhone != null && result.info.has_kyc_application) {
+                    binding.viewBtn.setVisibility(View.VISIBLE);
+                    binding.btnSave.setText("Duyệt KYC");
+                    binding.btnSave.setOnClickListener(view -> confirmApproval());
+                }
                 AppLayerManager.getInstance().isChangeUpdateKYC = false;
             });
         });
+    }
+
+    private void confirmApproval() {
+        new AlertDialog.Builder(this).setTitle("Duyệt hồ sơ KYC")
+                .setMessage("Xác nhận bạn đã đối chiếu hồ sơ giấy tờ của người dùng.")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Duyệt", (dialog, button) ->
+                        subscribeUntilDestroy(repository.approveReviewedKyc(reviewPhone), this, LoadingType.SHOW_SHADOW,
+                                observer -> observer.onNext(result -> {
+                                    setResult(RESULT_OK);
+                                    finish();
+                                }))).show();
     }
 
     private void applyUser(ProfileUserModel.User user, String defaultAvatar) {

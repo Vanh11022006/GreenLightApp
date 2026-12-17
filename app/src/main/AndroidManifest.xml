@@ -35,7 +35,7 @@
         android:roundIcon="@drawable/ic_logo"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="true"
+        android:usesCleartextTraffic="false"
         tools:replace="android:allowBackup">
 
 <!--         <meta-data android:name="com.bumptech.glide.integration.okhttp.OkHttpGlideModule" tools:node="remove"/>-->
@@ -46,6 +46,7 @@
             android:name="org.apache.http.legacy"
             android:required="false" />
 
+        <activity android:name=".ui.profile.EmailVerificationActivity" android:exported="false" />
         <activity android:name=".ui.profile.KycStatusActivity" android:exported="false"
             android:theme="@style/AppThemeMain" />
         <activity android:name=".ui.wallet.SeedRewardsActivity" android:exported="false"

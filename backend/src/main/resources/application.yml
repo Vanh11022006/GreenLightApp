@@ -5,6 +5,17 @@ spring:
     password: ${GREENLIGHT_DB_PASSWORD:}
   jackson:
     default-property-inclusion: non_null
+server:
+  port: ${PORT:8080}
 greenlight:
   demo:
     enabled: false
+    admin-password: ${GREENLIGHT_DEMO_ADMIN_PASSWORD:123456}
+  shared:
+    enabled: ${GREENLIGHT_SHARED_ENABLED:false}
+    admin-phone: ${GREENLIGHT_ADMIN_PHONE:}
+    admin-password: ${GREENLIGHT_ADMIN_PASSWORD:}
+  email:
+    brevo-api-key: ${BREVO_API_KEY:}
+    sender: ${BREVO_SENDER_EMAIL:greenlightapp.service@gmail.com}
+    otp-secret: ${GREENLIGHT_OTP_SECRET:}

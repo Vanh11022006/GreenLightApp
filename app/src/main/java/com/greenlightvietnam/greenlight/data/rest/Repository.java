@@ -94,17 +94,18 @@ public class Repository {
         return restAPI.forgotPassword(requestBody);
     }
 
-    public Single<ResponseBase> onVerifyOtpForgotPassword(String account, String otp) {
+    public Single<com.greenlightvietnam.greenlight.data.model.base.EmailAuthResponse> onVerifyOtpForgotPassword(String account, String otp) {
         BaseRequestModel requestBody = new BaseRequestModel();
         requestBody.account = account;
         requestBody.otp = otp;
         return restAPI.verifyOtpForgotPassword(requestBody);
     }
 
-    public Single<ResponseBase> onChangePasswordForgot(String account, String otp, String password) {
+    public Single<ResponseBase> onChangePasswordForgot(String account, String otp, String resetToken, String password) {
         InfoRequestModel requestBody = new InfoRequestModel();
         requestBody.account = account;
         requestBody.otp = otp;
+        requestBody.reset_token = resetToken;
         requestBody.password = password;
         requestBody.token = token();
         return restAPI.changePasswordForgot(requestBody);
@@ -112,11 +113,12 @@ public class Repository {
 
     public Single<ProfileUserModel> onRegistryAccount(
             String name, String password, String account, boolean enterprise, String company,
-            String tax_code, String code_ref, String firebase_token, String business_certificate
+            String tax_code, String code_ref, String firebase_token, String business_certificate, String email
     ) {
         InfoRequestModel requestBody = new InfoRequestModel();
         requestBody.code_ref = code_ref;
         requestBody.name = name;
+        requestBody.email = email;
         requestBody.password = password;
         requestBody.company = company;
         requestBody.enterprise = enterprise;
@@ -126,6 +128,18 @@ public class Repository {
         requestBody.firebase_token = firebase_token;
         requestBody.business_certificate = business_certificate;
         return restAPI.registryAccount(requestBody);
+    }
+
+    public Single<com.greenlightvietnam.greenlight.data.model.base.EmailAuthResponse> verifiedEmail() {
+        return restAPI.verifiedEmail(token());
+    }
+
+    public Single<ResponseBase> requestEmailVerification(String email, String password) {
+        return restAPI.requestEmailVerification(token(), Map.of("email", email, "password", password));
+    }
+
+    public Single<ResponseBase> confirmEmailVerification(String code) {
+        return restAPI.confirmEmailVerification(token(), Map.of("otp", code));
     }
 
     public Single<ProfileUserModel> onRefreshToken() {
@@ -403,6 +417,14 @@ public class Repository {
 
     public Single<InfoKYCModel> getKycDetails(boolean images) {
         return restAPI.getKycDetails(token(), images);
+    }
+
+    public Single<InfoKYCModel> reviewKyc(String phone) {
+        return restAPI.reviewKyc(token(), phone);
+    }
+
+    public Single<ResponseBase> approveReviewedKyc(String phone) {
+        return restAPI.approveReviewedKyc(token(), phone);
     }
 
     public Single<ResponseBase> onRequestKyc() {

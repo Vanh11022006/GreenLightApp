@@ -16,6 +16,52 @@ Có thể đặt biến `GREENLIGHT_PORT` nếu cổng 8080 đang được dùng
 
 Tài khoản User là `0346578599`, tài khoản Admin là `0944088601`, mật khẩu ban đầu và OTP demo là `123456`. OTP có hiệu lực 5 phút. Đây là cấu hình demo trên mạng nội bộ.
 
+## Chạy bản dùng chung trên VPS
+
+Cho Spring Boot và PostgreSQL chạy cùng trên VPS Linux đã cài Docker Compose v2.24.4 trở lên. Các điện thoại kết nối cùng địa chỉ HTTPS của API và dùng chung PostgreSQL qua backend. Cấu hình VPS giữ PostgreSQL trong mạng Docker, đặt API tại `127.0.0.1:8080` và khởi động lại dịch vụ cùng Docker. Dùng Tailscale Serve để chia sẻ API cho các thành viên cụ thể.
+
+Từ thư mục gốc của dự án trên VPS, tạo bí mật một lần cho database mới. Giữ lại tệp `backend/.env` cho các lần triển khai sau.
+
+```bash
+umask 077
+if [ ! -e backend/.env ]; then
+  read -r -p 'So dien thoai Admin: ' admin_phone
+  printf 'GREENLIGHT_DB_PASSWORD=%s\nGREENLIGHT_ADMIN_PHONE=%s\nGREENLIGHT_ADMIN_PASSWORD=%s\n' \
+    "$(openssl rand -hex 24)" "$admin_phone" "$(openssl rand -hex 24)" > backend/.env
+fi
+docker compose --env-file backend/.env -p greenlight \
+  -f backend/compose.yaml -f backend/compose.cloud.yaml up --build -d
+curl -fsS http://127.0.0.1:8080/api/health
+```
+
+Kiểm tra API trả `database: true`. PostgreSQL lưu dữ liệu trong volume `greenlight-db`. Khi khởi động lần đầu, backend tạo Admin theo số điện thoại và mật khẩu trong `backend/.env`. Giữ bí mật này trên VPS. Bản dùng chung cần database mới và không tự tạo tài khoản mẫu, dự án mẫu hoặc số dư ban đầu.
+
+Sau khi cài và đăng nhập Tailscale trên VPS, chạy `sudo tailscale serve --bg 8080` và chọn **Share** cho máy VPS với từng thành viên cần thử. Trên Android đã bật Tailscale, mở URL HTTPS do Serve in ra kèm `/api/health`. Khi API trả trạng thái thành công, build APK trên máy lập trình và gửi cùng bản APK cho cả nhóm.
+
+```powershell
+.\gradlew.bat :app:assembleDebug "-PgreenlightSharedBuild=true" "-PgreenlightBackendUrl=https://<ten-may>.<tailnet>.ts.net/api/"
+```
+
+APK nằm tại `app/build/outputs/apk/debug/app-debug.apk`. Admin đăng nhập và vào **Danh mục** để tạo loài cây, dự án và gói. Thành viên tự đăng ký bằng email khi backend đã cấu hình Brevo.
+
+Kiểm tra dữ liệu chung bằng cách đăng nhập cùng một tài khoản trên hai điện thoại. Điểm danh trên máy A và mở lại Ví trên máy B để thấy cùng số dư Seed. Sau đó đổi gói bằng Seed trên máy A và mở danh sách đăng ký bằng tài khoản Admin trên máy B. Chi phí gói mặc định là **100 Seed mỗi cây** trước mức giảm của gói.
+
+Ví VNĐ hỗ trợ **nạp và rút mô phỏng**, bắt đầu từ 0 VNĐ và dùng chung lịch sử trên các máy của cùng một tài khoản. Sau khi duyệt KYC, thử nạp 100.000 VNĐ trên máy A rồi rút 30.000 VNĐ trên máy B. Số dư sau khi tải lại phải là 70.000 VNĐ. Giao dịch ghi vào PostgreSQL. Đổi gói dùng Seed.
+
+## OTP email qua Brevo trên Render
+
+Trên web service Render, đặt `GREENLIGHT_DEMO_ENABLED=false`, `GREENLIGHT_SHARED_ENABLED=true` và các biến Admin đã nêu ở trên. Cấu hình `SPRING_DATASOURCE_URL` theo dạng JDBC, `SPRING_DATASOURCE_USERNAME` và `SPRING_DATASOURCE_PASSWORD` để dùng cùng PostgreSQL. Spring Boot lắng nghe cổng `PORT` trên Render. Trong **Environment** của web service thêm:
+
+| Biến | Giá trị |
+| --- | --- |
+| `BREVO_API_KEY` | API key giao dịch của Brevo |
+| `BREVO_SENDER_EMAIL` | `greenlightapp.service@gmail.com` đã xác minh trong Brevo |
+| `GREENLIGHT_OTP_SECRET` | Bí mật riêng, tạo bằng `openssl rand -hex 32` |
+
+Khi Brevo giới hạn địa chỉ gọi API, lấy các dải của web service ở **Connect → Outbound** trên Render và thêm vào danh sách IP được phép trong Brevo. API key và bí mật OTP chỉ nằm trên backend.
+
+Kiểm tra trên APK build với `-PgreenlightSharedBuild=true`. Đăng ký với số điện thoại và email, nhập mã từ hộp thư, rồi đăng nhập bằng số điện thoại. Với tài khoản cũ, vào **Cá nhân → Xác minh email** và dùng mật khẩu hiện tại để thêm email nhận mã. Dùng **Quên mật khẩu** để kiểm tra mã đặt lại, đổi mật khẩu và phiên cũ hết hiệu lực. OTP có hạn 5 phút, gửi lại sau 60 giây, tối đa 5 lần thử cho mỗi mã. Với KYC, người dùng gửi hai ảnh giấy tờ và Admin kiểm tra hồ sơ trước khi duyệt.
+
 ## Xem dữ liệu bằng pgAdmin 4
 
 Chạy lại Docker Compose với **đúng tên nhóm hiện có** để áp dụng cổng PostgreSQL và giữ volume hiện tại. Ví dụ, với nhóm `greenlight`, chạy `docker --context desktop-linux compose -p greenlight -f backend/compose.yaml up -d`. Nếu Docker Desktop đang hiển thị nhóm `backend`, dùng `-p backend`. Có thể kiểm tra tên nhóm bằng `docker --context desktop-linux compose ls`.
@@ -34,7 +80,7 @@ Chế độ server được chọn khi build. Với máy ảo Android Studio:
 .\gradlew.bat :app:assembleDebug "-PgreenlightBackendUrl=http://10.0.2.2:8080/api/"
 ```
 
-Với điện thoại thật, dùng IP LAN của máy chạy Docker và cùng một địa chỉ server trên cả hai điện thoại. Ví dụ `-PgreenlightBackendUrl=http://192.168.1.25:8080/api/`. Máy và điện thoại cần ở cùng mạng và kết nối vào cổng backend được mở. File APK ở `app/build/outputs/apk/debug/app-debug.apk`. Có thể thêm `greenlightBackendUrl` vào Gradle properties cục bộ để chạy từ Android Studio. Bản debug hỗ trợ HTTP cho demo LAN. Bản release nhận địa chỉ HTTPS. Khi bỏ thuộc tính thì app chạy dữ liệu demo cục bộ. Dữ liệu đơn cục bộ trước đây và dữ liệu server được lưu riêng, hãy đăng nhập lại khi đổi chế độ.
+Compose mặc định mở API trên `127.0.0.1`. Điện thoại cắm USB dùng địa chỉ này qua `adb reverse`. Khi demo Wi‑Fi, đặt `GREENLIGHT_BIND_IP` bằng IPv4 của adapter Wi‑Fi trên máy chạy Docker, áp dụng lại Compose với cùng tên nhóm và dùng IP đó khi build APK. PostgreSQL vẫn mở trên loopback của máy chủ. Xem [cách build và cài APK trên điện thoại thật](../README.md#25-demo-trên-điện-thoại-thật).
 
 ## Hợp đồng API
 

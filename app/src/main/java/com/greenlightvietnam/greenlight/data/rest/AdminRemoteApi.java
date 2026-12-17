@@ -28,6 +28,16 @@ public final class AdminRemoteApi {
         return http.call(get("admin/registrations").header("token", token), AdminRegistrations.class);
     }
 
+    public Callable<Map<String, Object>> createAccount(String token, String phone, String name, String password) {
+        return http.call(post("admin/accounts").header("token", token)
+                .body(Map.of("phone", phone, "name", name, "password", password)), new TypeToken<Map<String, Object>>() {});
+    }
+
+    public Callable<Map<String, Object>> createTree(String token, String name, String description) {
+        return http.call(post("admin/trees").header("token", token)
+                .body(Map.of("name", name, "description", description)), new TypeToken<Map<String, Object>>() {});
+    }
+
     public Callable<AdminRegistrationAudit> registrationAudit(String token, String id) {
         return http.call(get("admin/registrations/{id}/audit")
                 .header("token", token)

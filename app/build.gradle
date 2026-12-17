@@ -8,8 +8,12 @@ def localBackendUrl = providers.fileContents(rootProject.layout.projectDirectory
         settings.getProperty('greenlightBackendUrl', '')
     }
 def greenlightBackendUrl = providers.gradleProperty('greenlightBackendUrl').orElse(localBackendUrl).orElse('').get().trim()
+def greenlightSharedBuild = providers.gradleProperty('greenlightSharedBuild').map { it.toBoolean() }.orElse(false).get()
 if (greenlightBackendUrl && !(greenlightBackendUrl ==~ /https?:\/\/[A-Za-z0-9.\-]+(:[0-9]+)?\/api\//)) {
     throw new GradleException('greenlightBackendUrl phải có dạng http(s)://host[:port]/api/')
+}
+if (greenlightSharedBuild && !greenlightBackendUrl.startsWith('https://')) {
+    throw new GradleException('Bản dùng chung yêu cầu greenlightBackendUrl là địa chỉ HTTPS.')
 }
 android {
     namespace "com.greenlightvietnam.greenlight"
@@ -26,7 +30,11 @@ android {
         buildConfigField 'String', 'BACKEND_URL', "\"${greenlightBackendUrl}\""
     }
     buildTypes {
+        debug {
+            buildConfigField 'boolean', 'SHARED_SERVER', "${greenlightSharedBuild}"
+        }
         release {
+            buildConfigField 'boolean', 'SHARED_SERVER', 'true'
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -43,8 +51,8 @@ android {
 def validateReleaseBackendUrl = tasks.register('validateReleaseBackendUrl') {
     inputs.property('backendUrl', greenlightBackendUrl)
     doLast {
-        if (inputs.properties.backendUrl.startsWith('http://')) {
-            throw new GradleException('Bản release yêu cầu HTTPS. Hãy đặt greenlightBackendUrl thành https://host/api/ hoặc để trống để chạy cục bộ.')
+        if (!inputs.properties.backendUrl.startsWith('https://')) {
+            throw new GradleException('Bản release yêu cầu greenlightBackendUrl là địa chỉ HTTPS.')
         }
     }
 }
