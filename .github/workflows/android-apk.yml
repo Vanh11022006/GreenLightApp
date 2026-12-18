@@ -40,8 +40,10 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Install Android SDK 33
-        run: sdkmanager --install "platforms;android-33"
+      - name: Set up Android SDK 33
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-33'
 
       - name: Restore debug signing key
         env:
