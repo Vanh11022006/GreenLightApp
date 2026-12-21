@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.text.Editable;
@@ -16,13 +17,15 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.core.graphics.ColorUtils;
+import androidx.core.widget.TextViewCompat;
 import com.greenlightvietnam.greenlight.BuildConfig;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -71,6 +74,15 @@ import static com.greenlightvietnam.greenlight.data.rest.AdminRemoteApi.backendV
 import static com.greenlightvietnam.greenlight.data.rest.TreePackPricing.discountedTreePackPrice;
 
 public class AdminActivity extends DemoFormActivity {
+    private static final int GREEN_TEXT = 0xFF24641B;
+    private static final int GREEN_LINE = 0xFFACCAA6;
+    private static final int HERO_BACKGROUND = 0xFFDDEFD7;
+    private static final int INFO_BACKGROUND = 0xFFF0F4F8;
+    private static final int DANGER_BACKGROUND = 0xFFFFF0F1;
+    private static final int DANGER_TEXT = 0xFFA62830;
+    private static final int DANGER_LINE = 0xFFF3CCD0;
+    private enum ActionStyle { PRIMARY, OUTLINE, SOFT, DANGER, TEXT }
+
     private enum Tab {
         OVERVIEW("Tổng quan"), REGISTRATIONS("Đăng ký"), CATALOG("Danh mục"), KYC("KYC");
         final String title;
@@ -157,14 +169,23 @@ public class AdminActivity extends DemoFormActivity {
         setupChrome();
         binding.adminAccount.setOnClickListener(view -> showAccount());
         Tab[] tabs = Tab.values();
-        for (Tab item : tabs) binding.adminTabs.addTab(binding.adminTabs.newTab().setText(item.title));
+        for (Tab item : tabs) {
+            TextView caption = text(item.title, 14, muted, false);
+            caption.setGravity(Gravity.CENTER);
+            caption.setSingleLine(true);
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(caption, 11, 14, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+            binding.adminTabs.addTab(binding.adminTabs.newTab().setText(item.title).setCustomView(caption));
+        }
         binding.adminTabs.selectTab(binding.adminTabs.getTabAt(tab.ordinal()));
+        styleTab(binding.adminTabs.getTabAt(tab.ordinal()), true);
         binding.adminTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab selected) {
+                styleTab(selected, true);
                 tab = tabs[selected.getPosition()];
                 refreshTab();
             }
-            @Override public void onTabUnselected(TabLayout.Tab item) {}
+            @Override public void onTabUnselected(TabLayout.Tab item) { styleTab(item, false); }
             @Override public void onTabReselected(TabLayout.Tab item) {}
         });
         refreshTab(detailId, catalogProjectId);
@@ -274,24 +295,41 @@ public class AdminActivity extends DemoFormActivity {
     }
 
     private void setupChrome() {
-        ink = getColor(R.color.textBlack);
-        muted = getColor(R.color.textBlueDarkV2);
+        ink = 0xFF1C283A;
+        muted = 0xFF47576D;
         primary = getColor(R.color.colorPrimary);
-        border = getColor(R.color.backgroundBtnDisable);
+        border = 0xFFDDE5EF;
         white = getColor(R.color.white);
-        paleGreen = ColorUtils.blendARGB(white, primary, 0.12f);
+        paleGreen = 0xFFE5F1E2;
         binding.getRoot().setBackgroundColor(white);
-        binding.adminAccount.setTextColor(ink);
-        binding.adminAccount.setBackgroundTintList(ColorStateList.valueOf(paleGreen));
-        binding.adminAccount.setCornerRadius(unit(18));
+        binding.adminAccount.setTextColor(GREEN_TEXT);
+        binding.adminAccount.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        binding.adminAccount.setBackgroundTintList(ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
         binding.adminAccount.setLetterSpacing(0);
-        binding.adminTabs.setBackgroundColor(white);
-        binding.adminTabs.setTabTextColors(muted, ink);
+        TextView title = findViewById(R.id.tvCategory);
+        title.setTextColor(ink);
+        title.setTextSize(24);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        ImageView back = findViewById(R.id.btnBack);
+        back.setImageTintList(ColorStateList.valueOf(ink));
+        LayerDrawable tabBackground = new LayerDrawable(new GradientDrawable[]{
+                rounded(white, 0, null), rounded(border, 0, null)});
+        tabBackground.setLayerHeight(1, unit(1));
+        tabBackground.setLayerGravity(1, Gravity.BOTTOM);
+        binding.adminTabs.setBackground(tabBackground);
+        binding.adminTabs.setTabIndicatorFullWidth(false);
         binding.adminTabs.setSelectedTabIndicatorColor(primary);
         binding.adminTabs.setTabRippleColor(ColorStateList.valueOf(paleGreen));
         getWindow().setStatusBarColor(white);
         View decor = getWindow().getDecorView();
         decor.setSystemUiVisibility(decor.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    }
+
+    private void styleTab(TabLayout.Tab tab, boolean active) {
+        if (tab != null && tab.getCustomView() instanceof TextView caption) {
+            caption.setTextColor(active ? GREEN_TEXT : muted);
+            caption.setTypeface(Typeface.DEFAULT, active ? Typeface.BOLD : Typeface.NORMAL);
+        }
     }
 
     private void screen(String title, Runnable back) {
@@ -329,19 +367,13 @@ public class AdminActivity extends DemoFormActivity {
         var counts = registrations.stream().collect(Collectors.groupingBy(item -> item.status, Collectors.counting()));
         long pending = counts.getOrDefault(Status.PENDING, 0L);
         LinearLayout hero = panel(null, getContent(), 18);
-        hero.setBackgroundResource(R.drawable.ic_profile_bg_card);
-        hero.addView(text("Quản trị Greenlight", 22, ink, true));
+        hero.setBackground(rounded(HERO_BACKGROUND, 22, null));
+        hero.addView(text("Quản trị Greenlight", 22, GREEN_TEXT, true));
         hero.addView(text(pending == 0 ? "Không có đơn trồng cây chờ duyệt"
-                : pending + " đơn trồng cây đang chờ duyệt", 14, ink, false), topMargin(-1, 5));
-        MaterialButton entry = new MaterialButton(this);
-        entry.setText(pending == 0 ? "Xem lịch sử" : "Xử lý yêu cầu");
-        entry.setAllCaps(false);
-        entry.setLetterSpacing(0);
-        entry.setCornerRadius(unit(14));
-        entry.setBackgroundTintList(ColorStateList.valueOf(white));
-        entry.setTextColor(ink);
-        entry.setOnClickListener(view -> openRegistrations(pending == 0 ? null : Status.PENDING));
-        hero.addView(entry, topMargin(-2, 9));
+                : pending + " đơn trồng cây đang chờ duyệt", 14, GREEN_TEXT, false), topMargin(-1, 7));
+        MaterialButton entry = adminButton(pending == 0 ? "Xem lịch sử" : "Xử lý yêu cầu",
+                ActionStyle.OUTLINE, () -> openRegistrations(pending == 0 ? null : Status.PENDING));
+        hero.addView(entry, topMargin(-2, 12));
         LinearLayout counters = new LinearLayout(this);
         append(getContent(), counters, 20);
         for (Status status : new Status[]{Status.PENDING, Status.APPROVED, Status.COMPLETED}) {
@@ -358,14 +390,14 @@ public class AdminActivity extends DemoFormActivity {
             TextView number = text(String.valueOf(count), 24, tone.text, true);
             number.setGravity(Gravity.CENTER);
             counter.addView(number);
-            TextView caption = text(status.label, 12, tone.text, false);
+            TextView caption = text(status.label, 13, tone.text, true);
             caption.setGravity(Gravity.CENTER);
             counter.addView(caption);
             var params = new LinearLayout.LayoutParams(0, -1, 1);
             if (status != Status.PENDING) params.setMarginStart(unit(8));
             counters.addView(counter, params);
         }
-        append(getContent(), text("Đơn trồng cây mới nhất", 18, ink, true), 9);
+        append(getContent(), text("Đơn trồng cây mới nhất", 20, ink, true), 10);
         if (registrations.isEmpty()) {
             panel("Chưa có đăng ký", getContent(), 14)
                     .addView(text("Đăng ký đã thanh toán sẽ xuất hiện tại đây.", 14, muted, false));
@@ -421,19 +453,17 @@ public class AdminActivity extends DemoFormActivity {
         card.setOnClickListener(view -> showRegistration(item));
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(text(orderCode(item), 16, ink, true), new LinearLayout.LayoutParams(0, -2, 1));
+        top.addView(text(orderCode(item), 18, ink, true), new LinearLayout.LayoutParams(0, -2, 1));
         Tone colors = tone(item.status);
-        TextView status = text(item.status.label, 12, colors.text, true);
-        status.setBackground(rounded(colors.background, 12, null));
-        status.setPadding(unit(9), unit(5), unit(9), unit(5));
-        top.addView(status, new LinearLayout.LayoutParams(-2, -2));
+        top.addView(badge(item.status.label, colors.background, colors.text));
         card.addView(top);
         card.addView(text(orderData.names.getOrDefault(item.owner, item.owner), 15, ink, true), topMargin(-1, 8));
         card.addView(text(item.project + " · " + item.count + " cây", 14, muted, false), topMargin(-1, 3));
     }
 
     private void showKycRequests() {
-        label("Yêu cầu xác minh tài khoản", true);
+        append(getContent(), text("Yêu cầu xác minh", 22, ink, true), 5);
+        append(getContent(), text("Tài khoản đang chờ duyệt hồ sơ", 15, muted, false), 18);
         LinearLayout rows = column();
         getContent().addView(rows);
         label("Đang tải yêu cầu…", rows);
@@ -443,13 +473,30 @@ public class AdminActivity extends DemoFormActivity {
             rows.removeAllViews();
             if (requests.isEmpty()) label("Không có yêu cầu KYC chờ duyệt.", rows);
             for (var item : requests) {
-                LinearLayout card = section(item.name, item.phone, rows);
+                LinearLayout card = panel(null, rows, 14);
+                LinearLayout identity = new LinearLayout(this);
+                identity.setGravity(Gravity.CENTER_VERTICAL);
+                ImageView avatar = new ImageView(this);
+                avatar.setImageResource(R.drawable.ic_user);
+                avatar.setImageTintList(ColorStateList.valueOf(GREEN_TEXT));
+                avatar.setBackground(rounded(paleGreen, 24, null));
+                avatar.setPadding(unit(11), unit(11), unit(11), unit(11));
+                avatar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                identity.addView(avatar, new LinearLayout.LayoutParams(unit(44), unit(44)));
+                LinearLayout names = column();
+                LinearLayout.LayoutParams identityParams = new LinearLayout.LayoutParams(0, -2, 1);
+                identityParams.setMarginStart(unit(12));
+                identity.addView(names, identityParams);
+                names.addView(text(item.name, 17, ink, true));
+                names.addView(text(maskedPhone(item.phone), 14, muted, false), topMargin(-1, 3));
+                append(card, identity, 12);
                 if (BuildConfig.SHARED_SERVER) {
-                    action("Xem hồ sơ KYC", card, () -> kycReview.launch(new Intent(this, AccountInformationActivity.class)
+                    adminAction(card, "Xem hồ sơ KYC", ActionStyle.OUTLINE,
+                            () -> kycReview.launch(new Intent(this, AccountInformationActivity.class)
                             .putExtra(AccountInformationActivity.REVIEW_PHONE, item.phone)));
                     continue;
                 }
-                action("Duyệt KYC", card, () -> new AlertDialog.Builder(this)
+                adminAction(card, "Duyệt KYC", ActionStyle.OUTLINE, () -> new AlertDialog.Builder(this)
                         .setTitle("Duyệt KYC mô phỏng").setMessage(item.name + " · " + item.phone)
                         .setNegativeButton("Hủy", null).setPositiveButton("Xác nhận", (dialog, which) ->
                                 fetch(() -> {
@@ -471,26 +518,38 @@ public class AdminActivity extends DemoFormActivity {
     private void showRegistration(Registration item) {
         detailId = item.id;
         screen("Chi tiết đăng ký", this::showTab);
-        String payment = item.seedCost == null ? "Số tiền mô phỏng " + money.format(item.total) + " VNĐ"
-                : "Đổi quà bằng " + money.format(item.seedCost) + " Seed";
-        section(orderCode(item) + " · " + item.status.label,
-                orderData.names.getOrDefault(item.owner, item.owner) + "\nDự án " + item.project
-                        + "\nLoài cây " + item.tree + "\nGói cây " + item.packs
-                        + "\nSố cây " + item.count + "\n" + payment);
+        LinearLayout summary = panel(null, getContent(), 16);
+        summary.setBackground(rounded(INFO_BACKGROUND, 18, null));
+        LinearLayout heading = new LinearLayout(this);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.addView(text(orderCode(item), 23, ink, true), new LinearLayout.LayoutParams(0, -2, 1));
+        Tone status = tone(item.status);
+        heading.addView(badge(item.status.label, status.background, status.text));
+        append(summary, heading, 10);
+        detailRow(summary, "Người dùng", orderData.names.getOrDefault(item.owner, item.owner));
+        detailRow(summary, "Dự án", item.project);
+        detailRow(summary, "Loài cây", item.tree);
+        detailRow(summary, "Gói cây", item.packs);
+        detailRow(summary, "Số cây", item.count + " cây");
+        detailRow(summary, item.seedCost == null ? "Số tiền mô phỏng" : "Điểm đổi quà",
+                item.seedCost == null ? money.format(item.total) + " ₫" : money.format(item.seedCost) + " Seed");
         if (item.rejectionReason != null && !item.rejectionReason.trim().isEmpty()) {
             section("Lý do từ chối", item.rejectionReason);
         }
         switch (item.status) {
             case PENDING -> {
-                action("Duyệt đăng ký", () -> changeStatus(item, Status.APPROVED));
-                action(item.seedCost == null ? "Từ chối và hoàn tiền" : "Từ chối và hoàn Seed",
-                        false, () -> reject(item));
+                adminAction(getContent(), "Duyệt đăng ký", ActionStyle.PRIMARY,
+                        () -> changeStatus(item, Status.APPROVED));
+                adminAction(getContent(), item.seedCost == null ? "Từ chối và hoàn tiền" : "Từ chối và hoàn Seed",
+                        ActionStyle.DANGER, () -> reject(item));
             }
-            case APPROVED -> action("Đánh dấu hoàn tất", () -> changeStatus(item, Status.COMPLETED));
+            case APPROVED -> adminAction(getContent(), "Đánh dấu hoàn tất", ActionStyle.PRIMARY,
+                    () -> changeStatus(item, Status.COMPLETED));
             default -> { }
         }
         LinearLayout entries = column();
-        panel("Nhật ký xử lý", getContent(), 14).addView(entries);
+        getContent().addView(text("Nhật ký xử lý", 20, ink, true), topMargin(-1, 12));
+        append(getContent(), entries, 12);
         loadAudit(item, entries);
         new OrderFeedbackPanel(this, repository, panel(null, getContent(), 14), item.id, true).refresh();
     }
@@ -526,8 +585,9 @@ public class AdminActivity extends DemoFormActivity {
             append(rows, text("Chưa có nhật ký xử lý cho đơn này", 14, muted, false), 0);
             return;
         }
-        for (RegistrationAuditEntry entry : events.subList(0, expanded ? events.size() : Math.min(3, events.size()))) {
-            append(rows, auditRow(item, entry), 8);
+        int visible = expanded ? events.size() : Math.min(3, events.size());
+        for (int i = 0; i < visible; i++) {
+            append(rows, auditRow(item, events.get(i), i == 0, i == visible - 1), 0);
         }
         if (events.size() > 3) {
             action(expanded ? "Thu gọn" : "Xem toàn bộ (" + events.size() + ")", rows, false,
@@ -535,7 +595,7 @@ public class AdminActivity extends DemoFormActivity {
         }
     }
 
-    private LinearLayout auditRow(Registration item, RegistrationAuditEntry entry) {
+    private FrameLayout auditRow(Registration item, RegistrationAuditEntry entry, boolean first, boolean last) {
         boolean seed = entry.event == RegistrationEvent.SEED_REDEEMED || entry.event == RegistrationEvent.SEED_REFUNDED;
         String title = entry.event.title;
         if (entry.amount != null) title += " " + money.format(entry.amount) + (seed ? " Seed" : " ₫");
@@ -553,13 +613,28 @@ public class AdminActivity extends DemoFormActivity {
         if (entry.event == RegistrationEvent.CREATED) details.add(item.packs + " · " + item.tree);
         if (entry.reason != null) details.add("Lý do: " + entry.reason);
         if (entry.walletEntryId != null) details.add("Mã giao dịch ví: " + entry.walletEntryId);
-        LinearLayout row = column();
-        row.setBackground(rounded(getColor(R.color.backgroundEdt), 12, null));
-        row.setPadding(unit(12), unit(10), unit(12), unit(10));
-        append(row, text(title, 15, ink, true), 3);
+        FrameLayout row = new FrameLayout(this);
+        LinearLayout content = column();
+        content.setPadding(unit(27), unit(7), 0, unit(last ? 8 : 16));
+        append(content, text(title, 15, ink, true), 3);
         TextView summary = text(String.join("\n", details), 13, muted, false);
         if (entry.walletEntryId != null) summary.setTextIsSelectable(true);
-        row.addView(summary);
+        content.addView(summary);
+        row.addView(content, new FrameLayout.LayoutParams(-1, -2));
+        if (!first || !last) {
+            View line = new View(this);
+            line.setBackgroundColor(GREEN_LINE);
+            FrameLayout.LayoutParams lineParams = new FrameLayout.LayoutParams(unit(2), last ? unit(14) : -1);
+            lineParams.setMarginStart(unit(8));
+            if (first) lineParams.topMargin = unit(14);
+            row.addView(line, lineParams);
+        }
+        View dot = new View(this);
+        dot.setBackground(rounded(primary, 6, null));
+        FrameLayout.LayoutParams dotParams = new FrameLayout.LayoutParams(unit(10), unit(10));
+        dotParams.setMarginStart(unit(4));
+        dotParams.topMargin = unit(9);
+        row.addView(dot, dotParams);
         return row;
     }
 
@@ -653,23 +728,34 @@ public class AdminActivity extends DemoFormActivity {
     }
 
     private void showProjects() {
-        action("Thêm dự án", () -> editProject(null));
-        if (BuildConfig.SHARED_SERVER) action("Thêm loài cây", this::addTree);
-        if (BuildConfig.SHARED_SERVER && !treePrices.isEmpty()) action("Quản lý giá loài cây", false, this::showTreePrices);
+        append(getContent(), text("Dự án trồng cây", 22, ink, true), 10);
+        adminAction(getContent(), "Thêm dự án", ActionStyle.PRIMARY, () -> editProject(null));
+        if (BuildConfig.SHARED_SERVER) {
+            adminAction(getContent(), "Quản lý giá loài cây", ActionStyle.OUTLINE, this::showTreePrices);
+        }
+        LinearLayout projects = column();
+        getContent().addView(projects, topMargin(-1, 10));
+        if (catalogData.projects.isEmpty()) label("Chưa có dự án trồng cây.", projects);
         var counts = catalogData.packs.stream().collect(Collectors.groupingBy(pack -> pack.projectId, Collectors.counting()));
         for (Project project : catalogData.projects) {
             String state = project.hidden ? "Đã ẩn" : "Đang mở";
-            LinearLayout card = section(project.title, project.address + " · "
-                    + counts.getOrDefault(project.id, 0L) + " gói cây · " + state);
-            action("Quản lý gói cây", card, () -> showPacks(project));
-            action("Sửa dự án", card, false, () -> editProject(project));
-            action(project.hidden ? "Hiện dự án" : "Ẩn dự án", card, false,
+            LinearLayout card = panel(null, projects, 15);
+            append(card, text(project.title, 18, ink, true), 7);
+            append(card, text(project.address + " · " + counts.getOrDefault(project.id, 0L) + " gói cây",
+                    14, muted, false), 0);
+            card.addView(badge(state, project.hidden ? INFO_BACKGROUND : paleGreen,
+                    project.hidden ? muted : GREEN_TEXT), topMargin(-2, 9));
+            View space = new View(this);
+            card.addView(space, new LinearLayout.LayoutParams(-1, unit(12)));
+            adminAction(card, "Sửa dự án", ActionStyle.OUTLINE, () -> editProject(project));
+            adminAction(card, "Quản lý gói cây", ActionStyle.SOFT, () -> showPacks(project));
+            adminAction(card, project.hidden ? "Hiện dự án" : "Ẩn dự án", ActionStyle.TEXT,
                     () -> saveProject(project.withHidden(!project.hidden)));
         }
     }
 
     private void addTree() {
-        screen("Thêm loài cây", this::showTab);
+        screen("Thêm loài cây", this::showTreePrices);
         EditText name = input("Tên loài", "");
         EditText description = input("Mô tả", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         EditText price = input("Đơn giá mỗi cây (VNĐ mô phỏng)", "", InputType.TYPE_CLASS_NUMBER);
@@ -679,6 +765,10 @@ public class AdminActivity extends DemoFormActivity {
 
     private void showTreePrices() {
         screen("Giá loài cây", this::showTab);
+        if (BuildConfig.SHARED_SERVER) {
+            adminAction(getContent(), "Thêm loài cây", ActionStyle.PRIMARY, this::addTree);
+        }
+        if (treePrices.isEmpty()) label("Chưa có dữ liệu giá loài cây.");
         for (TreePrice tree : treePrices) {
             LinearLayout card = section(tree.name, tree.price > 0 ? money.format(tree.price) + " ₫/cây" : "Chưa có đơn giá");
             action("Sửa đơn giá", card, false, () -> {
@@ -878,12 +968,72 @@ public class AdminActivity extends DemoFormActivity {
 
     private Tone tone(Status status) {
         return switch (status) {
-            case PENDING -> new Tone(0xFFFFF1D8, 0xFF704600);
-            case APPROVED -> new Tone(0xFFE6F0F8, 0xFF285372);
-            case COMPLETED -> new Tone(paleGreen, ink);
+            case PENDING -> new Tone(0xFFFFF1D8, 0xFF805314);
+            case APPROVED -> new Tone(0xFFEAF0FC, 0xFF304A7D);
+            case COMPLETED -> new Tone(paleGreen, GREEN_TEXT);
             case REJECTED -> new Tone(0xFFFBE9E7, 0xFF8A3832);
             case UNPAID -> new Tone(getColor(R.color.backgroundEdt), muted);
         };
+    }
+
+    private static String maskedPhone(String phone) {
+        if (phone == null || phone.length() < 4) return "••••";
+        return phone.substring(0, 2) + "•• ••• ••" + phone.charAt(phone.length() - 1);
+    }
+
+    private TextView badge(String label, int background, int foreground) {
+        TextView badge = text(label, 12, foreground, true);
+        badge.setBackground(rounded(background, 18, null));
+        badge.setPadding(unit(10), unit(5), unit(10), unit(5));
+        return badge;
+    }
+
+    private void detailRow(LinearLayout parent, String label, String value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setBaselineAligned(false);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView key = text(label, 14, muted, false);
+        key.setPadding(0, 0, unit(8), 0);
+        row.addView(key, new LinearLayout.LayoutParams(0, -2, 2));
+        TextView detail = text(value, 14, ink, true);
+        detail.setGravity(Gravity.END);
+        row.addView(detail, new LinearLayout.LayoutParams(0, -2, 3));
+        parent.addView(row, topMargin(-1, 6));
+    }
+
+    private void adminAction(LinearLayout parent, String label, ActionStyle style, Runnable onClick) {
+        append(parent, adminButton(label, style, onClick), style == ActionStyle.TEXT ? 0 : 8);
+    }
+
+    private MaterialButton adminButton(String label, ActionStyle style, Runnable onClick) {
+        MaterialButton button = new MaterialButton(this);
+        button.setText(label);
+        button.setAllCaps(false);
+        button.setLetterSpacing(0);
+        button.setTextSize(16);
+        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        button.setCornerRadius(unit(14));
+        button.setMinHeight(unit(48));
+        button.setInsetTop(0);
+        button.setInsetBottom(0);
+        button.setElevation(0);
+        button.setStateListAnimator(null);
+        button.setPadding(unit(12), unit(8), unit(12), unit(8));
+        int background = switch (style) {
+            case PRIMARY -> primary;
+            case SOFT -> paleGreen;
+            case DANGER -> DANGER_BACKGROUND;
+            case TEXT -> android.graphics.Color.TRANSPARENT;
+            case OUTLINE -> white;
+        };
+        button.setBackgroundTintList(ColorStateList.valueOf(background));
+        button.setTextColor(style == ActionStyle.DANGER ? DANGER_TEXT : style == ActionStyle.PRIMARY ? 0xFF152B12 : GREEN_TEXT);
+        if (style == ActionStyle.OUTLINE || style == ActionStyle.DANGER) {
+            button.setStrokeWidth(unit(1));
+            button.setStrokeColor(ColorStateList.valueOf(style == ActionStyle.DANGER ? DANGER_LINE : GREEN_LINE));
+        }
+        button.setOnClickListener(view -> onClick.run());
+        return button;
     }
 
     private LinearLayout panel(String title, LinearLayout parent, int padding) {
