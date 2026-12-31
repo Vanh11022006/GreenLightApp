@@ -18,6 +18,8 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.greenlightvietnam.greenlight.data.model.base.ProfileUserModel;
 import com.greenlightvietnam.greenlight.data.model.request.KYCRequsetModel;
 import com.greenlightvietnam.greenlight.data.model.request.UpdateAvatarRequestModel;
+import com.greenlightvietnam.greenlight.data.rest.exception.ErrorType;
+import com.greenlightvietnam.greenlight.data.rest.exception.LifecycleRequests;
 import com.greenlightvietnam.greenlight.data.rest.exception.LoadingType;
 import com.greenlightvietnam.greenlight.databinding.ActivityAccountInformationBinding;
 import com.greenlightvietnam.greenlight.ui.base.AppLayerManager;
@@ -51,6 +53,7 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     private String reviewPhone;
     private int sex = -1;
     private boolean editable;
+    private boolean sendingKyc;
     private String frontUrl = "";
     private String backUrl = "";
     private final CompositeDisposable photos = new CompositeDisposable();
@@ -142,15 +145,43 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
     }
 
     private void saveKyc() {
-        if (!validateInput()) return;
+        if (sendingKyc || !validateInput()) return;
+        sendingKyc = true;
+        binding.btnSave.setEnabled(false);
         KYCRequsetModel model = new KYCRequsetModel(text(binding.edtAddress), backUrl, frontUrl,
                 text(binding.edtIdentity), text(binding.edtDateOfBirth), text(binding.edtEmail),
                 text(binding.edtAddressOfIdentity), text(binding.edtName), text(binding.edtPhone), sex);
-        subscribeUntilDestroy(repository.submitKyc(model), this, LoadingType.SHOW_SHADOW, observer -> {
+        LifecycleRequests.subscribeUntilDestroyNotCheckError(repository.submitKyc(model), this, LoadingType.SHOW_SHADOW, observer -> {
             observer.onNext(response -> {
                 AppDialogs.onDialogNotification(this, "Đã gửi hồ sơ xác minh.", DialogNotificationType.SUCCESS, this::finish);
             });
+            observer.onError((message, code, type) -> {
+                if (type == ErrorType.NETWORK_ERROR) checkSubmissionStatus(message);
+                else showSubmissionError(message);
+            });
         });
+    }
+
+    private void checkSubmissionStatus(String error) {
+        LifecycleRequests.subscribeUntilDestroyNotCheckError(repository.onGetKYC(), this, LoadingType.NOT, observer -> {
+            observer.onNext(response -> {
+                if (response.info != null && response.info.status >= 0 && response.info.status <= 1) {
+                    String message = response.info.status == 0
+                            ? "Máy chủ đã nhận hồ sơ. Hồ sơ đang chờ Admin duyệt."
+                            : "Hồ sơ KYC đã được duyệt.";
+                    AppDialogs.onDialogNotification(this, message, DialogNotificationType.SUCCESS, this::finish);
+                } else {
+                    showSubmissionError(error);
+                }
+            });
+            observer.onError((message, code, type) -> showSubmissionError(error));
+        });
+    }
+
+    private void showSubmissionError(String message) {
+        sendingKyc = false;
+        binding.btnSave.setEnabled(true);
+        invalid(message.isBlank() ? "Chưa gửi được hồ sơ KYC. Vui lòng thử lại." : message);
     }
 
     @Override
@@ -217,9 +248,9 @@ public final class AccountInformationActivity extends BaseActivity<ActivityAccou
                 });
         try {
             ByteArrayOutputStream jpeg = new ByteArrayOutputStream();
-            for (int quality : new int[]{85, 65, 45}) {
+            for (int quality : new int[]{85, 70, 55, 40}) {
                 jpeg.reset();
-                if (bitmap.compress(Bitmap.CompressFormat.JPEG, quality, jpeg) && jpeg.size() <= 330_000) {
+                if (bitmap.compress(Bitmap.CompressFormat.JPEG, quality, jpeg) && jpeg.size() <= 220_000) {
                     return "data:image/jpeg;base64," + Base64.encodeToString(jpeg.toByteArray(), Base64.NO_WRAP);
                 }
             }

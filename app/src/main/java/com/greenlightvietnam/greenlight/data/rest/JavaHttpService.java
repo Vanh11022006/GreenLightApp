@@ -58,8 +58,8 @@ final class JavaHttpService {
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         try {
             connection.setRequestMethod(request.method);
-            connection.setConnectTimeout(8_000);
-            connection.setReadTimeout(15_000);
+            connection.setConnectTimeout(request.connectTimeoutMillis);
+            connection.setReadTimeout(request.readTimeoutMillis);
             connection.setInstanceFollowRedirects(false);
             connection.setRequestProperty("Accept", "application/json");
             for (var header : request.headers.entrySet()) {
@@ -83,9 +83,18 @@ final class JavaHttpService {
             }
             int status = connection.getResponseCode();
             if (status >= 200 && status < 300) return read(connection.getInputStream());
-            throw new IOException(errorMessage(status, read(connection.getErrorStream())));
+            throw new HttpFailure(status, errorMessage(status, read(connection.getErrorStream())));
         } finally {
             connection.disconnect();
+        }
+    }
+
+    static final class HttpFailure extends IOException {
+        final int status;
+
+        HttpFailure(int status, String message) {
+            super(message);
+            this.status = status;
         }
     }
 
@@ -121,6 +130,8 @@ final class JavaHttpService {
         private String route;
         private final Map<String, String> headers = new LinkedHashMap<>();
         private Object body;
+        private int connectTimeoutMillis = 8_000;
+        private int readTimeoutMillis = 15_000;
 
         private Request(String method, String route) {
             this.method = method;
@@ -147,6 +158,12 @@ final class JavaHttpService {
 
         Request body(Object value) {
             body = value;
+            return this;
+        }
+
+        Request timeouts(int connectMillis, int readMillis) {
+            connectTimeoutMillis = connectMillis;
+            readTimeoutMillis = readMillis;
             return this;
         }
 

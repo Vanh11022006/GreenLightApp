@@ -58,9 +58,6 @@ public final class WalletFragment extends BaseFragment<FragmentWalletBinding> {
                 () -> startActivity(new Intent(requireContext(), WithdrawMoneyActivity.class))));
         binding.btnManageBankAccounts.setOnClickListener(button -> openWalletAction(
                 () -> startActivity(new Intent(requireContext(), BankLinkActivity.class))));
-        if (BuildConfig.SHARED_SERVER) {
-            binding.btnManageBankAccounts.setVisibility(View.GONE);
-        }
     }
 
     private void openWalletAction(Runnable action) {

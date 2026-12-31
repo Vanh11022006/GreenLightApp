@@ -61,7 +61,9 @@ public class JavaHttpServiceTest {
     @Test public void exposesServerMessageOnRejectedRequest() throws Exception {
         Future<CapturedRequest> exchange = respond("403 Forbidden", "{\"msg\":\"Bạn không có quyền quản trị.\"}");
         var operation = http.call(JavaHttpService.get("admin/registrations"), JsonObject.class);
-        assertEquals("Bạn không có quyền quản trị.", assertThrows(IOException.class, operation::call).getMessage());
+        var failure = assertThrows(JavaHttpService.HttpFailure.class, operation::call);
+        assertEquals(403, failure.status);
+        assertEquals("Bạn không có quyền quản trị.", failure.getMessage());
         assertEquals("GET /api/admin/registrations HTTP/1.1", exchange.get(5, TimeUnit.SECONDS).start);
     }
 

@@ -493,7 +493,7 @@ public class AdminActivity extends DemoFormActivity {
                 if (BuildConfig.SHARED_SERVER) {
                     adminAction(card, "Xem hồ sơ KYC", ActionStyle.OUTLINE,
                             () -> kycReview.launch(new Intent(this, AccountInformationActivity.class)
-                            .putExtra(AccountInformationActivity.REVIEW_PHONE, item.phone)));
+                                    .putExtra(AccountInformationActivity.REVIEW_PHONE, item.phone)));
                     continue;
                 }
                 adminAction(card, "Duyệt KYC", ActionStyle.OUTLINE, () -> new AlertDialog.Builder(this)
@@ -644,7 +644,7 @@ public class AdminActivity extends DemoFormActivity {
         fields.setPadding(unit(24), unit(8), unit(24), 0);
         append(fields, text("Từ " + paidOn.format(completionDate) + " đến "
                 + today.format(completionDate) + " (giờ Việt Nam)", 14, muted, false), 8);
-        MaterialButton dateButton = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        MaterialButton dateButton = new MaterialButton(this, null, R.attr.materialButtonOutlinedStyle);
         dateButton.setText("Chọn ngày hoàn tất");
         LocalDate[] selected = {null};
         dateButton.setOnClickListener(view -> {
@@ -676,7 +676,7 @@ public class AdminActivity extends DemoFormActivity {
                 dialog.setCancelable(false);
                 fetch(() -> RestAPI.serverMode
                         ? backendValue(adminApi().addCompletionDate(getToken(), item.id,
-                                new AdminCompletionDate(date.toString(), reference)))
+                        new AdminCompletionDate(date.toString(), reference)))
                         : DemoStore.addCompletionDate(getToken(), item.id, date, reference), updated -> {
                     dialog.dismiss();
                     showAudit(item, rows, updated, false);

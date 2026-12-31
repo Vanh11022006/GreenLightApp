@@ -37,7 +37,17 @@ import com.greenlightvietnam.greenlight.data.model.wallet.SeedOffersModel;
 import com.greenlightvietnam.greenlight.data.model.wallet.SeedRedemptionModel;
 import com.greenlightvietnam.greenlight.data.model.wallet.SeedRedemptionRequest;
 import com.greenlightvietnam.greenlight.data.model.wallet.SeedStatusModel;
+import android.util.Log;
+import com.google.gson.JsonParseException;
 import io.reactivex.rxjava3.core.Single;
+import java.io.EOFException;
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.ProtocolException;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import javax.net.ssl.SSLException;
 import static com.greenlightvietnam.greenlight.data.rest.JavaHttpService.*;
 import com.greenlightvietnam.greenlight.utils.custom.InputStreamRequestBody;
 
@@ -362,7 +372,38 @@ public final class RestAPI {
         }
 
         public Single<ResponseBase> submitKyc(String token, Object json) {
-            return http.request(post("mobile/user/kyc/application").header("token", token).body(json), ResponseBase.class);
+            return http.request(post("mobile/user/kyc/application").header("token", token)
+                            .timeouts(20_000, 75_000).body(json), ResponseBase.class)
+                    .onErrorResumeNext(error -> {
+                        Log.w("GreenLightKyc", "Submission response: " + error.getClass().getSimpleName());
+                        return Single.error(new IOException(kycUploadFailure(error), error));
+                    });
+        }
+
+        private static String kycUploadFailure(Throwable error) {
+            if (error instanceof JavaHttpService.HttpFailure response) {
+                return switch (response.status) {
+                    case 413 -> "Hai ảnh giấy tờ vượt giới hạn tải lên. Hãy chọn ảnh nhẹ hơn.";
+                    case 502, 503, 504 -> "Máy chủ đang khởi động hoặc tạm thời bận. Vui lòng thử lại sau.";
+                    default -> "Máy chủ không tiếp nhận hồ sơ KYC (HTTP " + response.status + ").";
+                };
+            }
+            for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+                if (cause instanceof SocketTimeoutException) {
+                    return "Quá thời gian chờ máy chủ xác nhận hồ sơ KYC. Vui lòng thử lại.";
+                }
+                if (cause instanceof SSLException) return "Không thiết lập được kết nối bảo mật tới máy chủ.";
+                if (cause instanceof UnknownHostException || cause instanceof ConnectException) {
+                    return "Không kết nối được tới máy chủ KYC. Vui lòng kiểm tra mạng và thử lại.";
+                }
+                if (cause instanceof SocketException || cause instanceof EOFException || cause instanceof ProtocolException) {
+                    return "Kết nối bị ngắt khi gửi hồ sơ KYC. Vui lòng thử lại.";
+                }
+                if (cause instanceof JsonParseException) {
+                    return "Máy chủ trả phản hồi KYC không hợp lệ. Vui lòng thử lại sau.";
+                }
+            }
+            return "Không nhận được phản hồi khi gửi hồ sơ KYC. Vui lòng kiểm tra kết nối và thử lại.";
         }
 
         public Single<ResponseBase> changePassword(String token, Object json) {
